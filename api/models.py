@@ -22,7 +22,10 @@ def validar_redes(valor):
         try:
             ipaddress.ip_network(red)
         except ValueError as e:
-            raise ValidationError(f"«{red}» no es una dirección ni una red válida") from e
+            raise ValidationError(
+                f"«{red}» no es una dirección ni una red. Escribe, por ejemplo, 10.1.2.3 o "
+                "10.1.0.0/16."
+            ) from e
 
 
 class ConfigAPI(models.Model):

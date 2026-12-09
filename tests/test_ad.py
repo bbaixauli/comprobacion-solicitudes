@@ -108,7 +108,7 @@ def test_certificado_de_otro_nombre(config_ldap):
 def test_probar(config_ldap):
     d = Directorio(config_ldap)
     assert d.probar() == "Conexión correcta"
-    assert d.probar("anidado").endswith("Gestor")
+    assert d.probar("anidado").endswith("Gestión")
     assert d.probar("singrupo").endswith("Sin acceso")
     assert "no se encuentra el usuario" in d.probar("nadie")
 

@@ -9,8 +9,8 @@ from .secretos import ModeloConSecreto
 class Usuario(AbstractUser):
     class Rol(models.TextChoices):
         NINGUNO = "", "Sin acceso"
-        GESTOR = "gestor", "Gestor"
-        ADMIN = "admin", "Administrador"
+        GESTOR = "gestor", "Gestión"
+        ADMIN = "admin", "Administración"
 
     rol = models.CharField(max_length=10, choices=Rol, default=Rol.NINGUNO, blank=True)
     # objectGUID identifica a la persona aunque cambie su nombre de usuario. Vacío: cuenta local.
@@ -22,7 +22,7 @@ class Usuario(AbstractUser):
 
     @property
     def es_gestor(self):
-        """Un administrador también puede hacer todo lo que hace un gestor."""
+        """El perfil de administración incluye todo lo que permite el de gestión."""
         return self.is_active and self.rol in (self.Rol.GESTOR, self.Rol.ADMIN)
 
     @property
@@ -46,20 +46,24 @@ class ConfigLDAP(ModeloConSecreto):
     """Configuración única (pk=1) de Active Directory."""
 
     class Cifrado(models.TextChoices):
-        LDAPS = "ldaps", "LDAPS"
+        LDAPS = "ldaps", "LDAP cifrado (LDAPS)"
         STARTTLS = "starttls", "StartTLS"
 
     activo = models.BooleanField("acceso por Active Directory activo", default=False)
     servidor = models.CharField(
         max_length=255,
-        validators=[RegexValidator(r"\A[A-Za-z0-9.-]+\Z", "Solo el nombre o IP, sin ldap://")],
+        validators=[
+            RegexValidator(
+                r"\A[A-Za-z0-9.-]+\Z", "Escribe solo el nombre o la dirección IP, sin ldap://."
+            )
+        ],
     )
     puerto = models.PositiveIntegerField(
         default=636, validators=[MinValueValidator(1), MaxValueValidator(65535)]
     )
     cifrado = models.CharField(max_length=10, choices=Cifrado, default=Cifrado.LDAPS)
     ca_pem = models.TextField(
-        "certificado de la CA (PEM)",
+        "certificado de la autoridad de certificación (CA), en formato PEM",
         blank=True,
         help_text="Vacío: se usan las CA del sistema.",
     )
@@ -68,12 +72,12 @@ class ConfigLDAP(ModeloConSecreto):
         default=True,
         help_text="Solo con una CA propia. Si no, se confía únicamente en ella.",
     )
-    base_dn = models.CharField("DN base de usuarios", max_length=500)
+    base_dn = models.CharField("nombre distintivo (DN) base de las cuentas", max_length=500)
     usuario_enlace = models.CharField(
-        "usuario de enlace", max_length=500, help_text="DN o usuario@dominio, de solo lectura."
+        "cuenta de enlace", max_length=500, help_text="DN o cuenta@dominio, de solo lectura."
     )
-    grupo_gestores = models.CharField("DN del grupo de gestores", max_length=500)
-    grupo_admins = models.CharField("DN del grupo de administradores", max_length=500)
+    grupo_gestores = models.CharField("DN del grupo con perfil de gestión", max_length=500)
+    grupo_admins = models.CharField("DN del grupo con perfil de administración", max_length=500)
     tiempo_maximo = models.PositiveIntegerField(
         "tiempo máximo (s)",
         default=5,

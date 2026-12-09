@@ -150,18 +150,21 @@ def preparar(solicitud, usuario):
         )
         vigentes = solicitud.vigentes()
         if not vigentes or solicitud.estado != Solicitud.Estado.REVISABLE:
-            raise NoSePuedeGenerar("La solicitud todavía no se puede revisar")
+            raise NoSePuedeGenerar(
+                "Todavía no se puede generar el informe: espera a que termine el análisis de "
+                "la documentación."
+            )
         envio = vigentes[-1]
         en_curso = [Informe.Estado.PENDIENTE, Informe.Estado.GENERANDO]
         if solicitud.informes.filter(estado__in=en_curso).exists():
-            raise NoSePuedeGenerar("Ya se está generando un informe")
+            raise NoSePuedeGenerar("Ya se está generando un informe. Espera a que termine.")
         prompt = solicitud.tipo.prompt_informe.strip() or plantilla.PREDEFINIDO
         datos = instantanea(envio)
         marca = f"datos-{secrets.token_hex(8)}"
         try:
             mensaje = plantilla.rellenar(prompt, variables(datos, marca))
         except plantilla.VariableDesconocida as e:
-            raise NoSePuedeGenerar(f"{e}. Avisa a un administrador") from e
+            raise NoSePuedeGenerar(f"{e}. Avisa a quien administre la aplicación.") from e
         ultima = solicitud.informes.aggregate(v=Max("version"))["v"] or 0
         return Informe.objects.create(
             solicitud=solicitud,
@@ -192,7 +195,7 @@ def _comparable(datos):
 
 def origen(documento, datos):
     if documento["confirmado"]:
-        texto = "indicado por un gestor"
+        texto = "indicado en la revisión"
     elif documento["confianza"]:
         texto = f"detectado, confianza {documento['confianza'].lower()}"
     else:

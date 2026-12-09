@@ -293,7 +293,7 @@ def test_limites(inicial, gestor):
     r = gestor.post(
         RUTA + "aportar/", {"ficheros": [grande, subido("b.pdf", PDF + b"1")]}, follow=True
     ).content.decode()
-    assert "g.pdf: supera el tamaño" in r
+    assert "g.pdf supera el máximo de" in r
     assert Envio.objects.count() == 1  # todo o nada
 
 
@@ -410,9 +410,9 @@ def test_reemplazado_sin_analizar_no_es_provisional(dos_dni, gestor):
 
 def test_no_se_forman_ciclos(dos_dni, gestor):
     viejo, nuevo = dos_dni
-    assert "Elige otro" in marcar(gestor, viejo, viejo)
+    assert "Elige en la lista el documento" in marcar(gestor, viejo, viejo)
     marcar(gestor, viejo, nuevo)
-    assert "Elige otro" in marcar(gestor, nuevo, viejo)
+    assert "Elige en la lista el documento" in marcar(gestor, nuevo, viejo)
     nuevo.refresh_from_db()
     assert nuevo.reemplazado_por is None
 
@@ -420,7 +420,7 @@ def test_no_se_forman_ciclos(dos_dni, gestor):
 @pytest.mark.parametrize("por", ["", "x", "-1", "999999", "٣", "9" * 30])
 def test_reemplazo_invalido(dos_dni, gestor, por):
     r = gestor.post(f"/documentos/{dos_dni[0].pk}/reemplazar/", {"por": por}, follow=True)
-    assert "Elige otro" in r.content.decode()
+    assert "Elige en la lista el documento" in r.content.decode()
 
 
 def test_no_se_reemplaza_por_uno_de_otra_solicitud(dos_dni, gestor, usuario):
@@ -429,7 +429,7 @@ def test_no_se_reemplaza_por_uno_de_otra_solicitud(dos_dni, gestor, usuario):
     e = ingestar_zip(hacer_zip({"a.pdf": PDF}), "2026-001234-000002.zip", usuario)
     extraer_envio(e.pk)
     ajeno = Documento.objects.create(fichero=Fichero.objects.get(envio=e), estado="analizado")
-    assert "Elige otro" in marcar(gestor, dos_dni[0], ajeno)
+    assert "Elige en la lista el documento" in marcar(gestor, dos_dni[0], ajeno)
 
 
 def test_si_el_que_reemplaza_no_contaba_todavia_el_anterior_cuenta(dos_dni, gestor):

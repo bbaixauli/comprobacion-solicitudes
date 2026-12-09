@@ -1,9 +1,9 @@
 # API de entrada
 
-Permite que un proceso automático envíe documentación. Solo sirve para **enviar ZIP y consultar el estado de lo enviado**: no da acceso a los expedientes. No usa Active Directory ni usuarios.
+Permite que un proceso automático envíe documentación. Solo sirve para **enviar ZIP y consultar el estado de lo enviado**: no da acceso a los expedientes. No usa Active Directory ni cuentas de personas.
 
 ## Tokens
-Un administrador los gestiona en **API → Tokens**:
+Se gestionan con el perfil de administración, en **Administración → Envío automático (API)**:
 
 1. Activa la API.
 2. Crea un token por proceso, con su caducidad, los tipos de expediente y, si es posible, las direcciones desde las que se usará.

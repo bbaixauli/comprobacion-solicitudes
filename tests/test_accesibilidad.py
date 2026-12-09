@@ -32,7 +32,7 @@ def test_axe_sin_incidencias_graves(pagina, paginas):  # noqa: F811
     # Un formulario con errores.
     pagina.goto("/admin/documentos/nuevo/")
     pagina.fill("[name=nombre]", "otro")  # reservado: lo rechaza el servidor, no el navegador
-    pagina.click("button:text-is('Guardar')")
+    pagina.click("button:text-is('Guardar tipo de documento')")
     pagina.wait_for_selector("[aria-invalid=true]")
     if encontradas := incidencias(pagina):
         problemas["formulario con errores"] = encontradas
@@ -142,7 +142,7 @@ def test_listado_paginado_y_ordenado(pagina):  # noqa: F811
     expect(cabecera).to_have_attribute("aria-sort", "descending")
     expect(pagina.locator("tbody tr").first).to_contain_text("2026-001234-000129")
     pagina.select_option("#por-pagina", "10")
-    pagina.click("button:text-is('Aplicar')")
+    pagina.click("button:text-is('Mostrar')")
     expect(pagina.locator(".paginacion p")).to_have_text("Mostrando 1–10 de 130")
     pagina.get_by_role("link", name="Siguiente página").click()
     expect(pagina.locator(".paginacion p")).to_have_text("Mostrando 11–20 de 130")

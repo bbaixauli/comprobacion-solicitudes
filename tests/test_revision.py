@@ -308,7 +308,8 @@ def test_valor_incorrecto_se_admite_con_aviso(extraido, gestor):
 
 
 def test_sin_cambios(extraido, gestor):
-    assert "Sin cambios" in corregir(gestor, extraido, nif=("12345678Z", "12345678Z"))
+    r = corregir(gestor, extraido, nif=("12345678Z", "12345678Z"))
+    assert "No había cambios que guardar" in r
     assert not CorreccionValor.objects.exists()
     assert not Documento.objects.get().tipo_corregido
 
@@ -365,12 +366,12 @@ def test_cambiar_de_tipo_no_mezcla_campos(extraido, dni, padron, gestor):
 
 
 def test_campos_desconocidos_se_ignoran(extraido, gestor):
-    assert "Sin cambios" in corregir(gestor, extraido, inventado=("", "x"))
+    assert "No había cambios que guardar" in corregir(gestor, extraido, inventado=("", "x"))
     assert not CorreccionValor.objects.exists()
 
 
 def test_sin_tipo_no_se_corrigen_campos(crear, dni, gestor):
-    assert "Indica antes el tipo" in corregir(gestor, crear(None), nif=("", "x"))
+    assert "Indica primero el tipo" in corregir(gestor, crear(None), nif=("", "x"))
 
 
 def test_caracteres_no_admitidos_y_longitud(extraido, gestor):

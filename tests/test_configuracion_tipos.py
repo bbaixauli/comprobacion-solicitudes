@@ -245,7 +245,7 @@ def test_borrar_varios_expedientes_borra_los_que_puede(admin, tipo, esperado):
     Solicitud.objects.create(numero="2026-000003-000001")
     r = admin.post("/admin/expedientes/borrar/", {"id": [tipo.pk, otro.pk, usado.pk]}, follow=True)
     html = r.content.decode()
-    assert "Borrados: 2" in html
+    assert "Tipos borrados: 2" in html
     assert "No se han borrado 1" in html and "Con solicitudes" in html
     assert list(TipoExpediente.objects.all()) == [usado]
     assert TipoDocumento.objects.exists()
@@ -256,7 +256,7 @@ def test_borrar_varios_documentos_borra_los_que_puede(admin, dni, esperado):
     CampoDocumento.objects.create(tipo_documento=libre, clave="nif", etiqueta="NIF")
     r = admin.post("/admin/documentos/borrar/", {"id": [dni.pk, libre.pk]}, follow=True)
     html = r.content.decode()
-    assert "Borrados: 1" in html and "No se han borrado 1" in html
+    assert "Tipos borrados: 1" in html and "No se han borrado 1" in html
     assert list(TipoDocumento.objects.all()) == [dni]
     assert not CampoDocumento.objects.exists()
 
@@ -280,21 +280,21 @@ def test_borrar_varios_audita_cada_uno(admin, tipo):
 def test_borrar_varios_sin_seleccion_valida(admin, tipo, ids):
     for metodo in (admin.get, admin.post):
         r = metodo("/admin/expedientes/borrar/", {"id": ids}, follow=True)
-        assert "Selecciona al menos uno" in r.content.decode()
+        assert "Marca al menos un tipo para borrarlo." in r.content.decode()
     assert TipoExpediente.objects.exists()
 
 
 def test_borrar_varios_ignora_ids_repetidos_o_invalidos(admin, tipo):
     r = admin.post("/admin/expedientes/borrar/", {"id": [tipo.pk, tipo.pk, "x"]}, follow=True)
-    assert "Borrados: 1" in r.content.decode()
+    assert "Tipos borrados: 1" in r.content.decode()
     assert not TipoExpediente.objects.exists()
 
 
 def test_el_listado_permite_seleccionar(admin, tipo, dni):
     html = admin.get("/admin/expedientes/").content.decode()
-    assert f'name="id" value="{tipo.pk}"' in html and "Borrar seleccionados" in html
+    assert f'name="id" value="{tipo.pk}"' in html and "Borrar los seleccionados" in html
     html = admin.get("/admin/documentos/").content.decode()
-    assert f'name="id" value="{dni.pk}"' in html and "Borrar seleccionados" in html
+    assert f'name="id" value="{dni.pk}"' in html and "Borrar los seleccionados" in html
 
 
 # --- Límites

@@ -489,7 +489,7 @@ def test_se_muestra_escapado(admin, ca, tmp_path):
 def test_cambiar_la_conexion_exige_la_clave(admin, web, cambio, boton):
     config(web.url).save()
     r = admin.post("/admin/llm/", formulario(web.url, clave="", **cambio, **{boton: ""}))
-    assert "Vuelve a escribirla" in r.content.decode() and web.peticiones == []
+    assert "hay que volver a escribir la contraseña" in r.content.decode() and web.peticiones == []
 
 
 @pytest.mark.parametrize(

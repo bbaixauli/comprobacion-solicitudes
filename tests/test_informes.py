@@ -114,7 +114,7 @@ def test_el_admin_ve_el_error_al_guardar(admin, tipo):
 def test_prompt_guardado_con_variable_desconocida(solicitud, gestor):
     fijar_prompt("{{inventada}}")
     r = gestor.post(RUTA + "informes/", follow=True).content.decode()
-    assert "{{inventada}}" in r and "Avisa a un administrador" in r
+    assert "{{inventada}}" in r and "Avisa a quien administre la aplicación" in r
     assert not Informe.objects.exists()
 
 
@@ -247,7 +247,7 @@ def test_edicion_invalida(redactor, solicitud, gestor, datos):
 def test_solo_se_edita_un_informe_listo(redactor, solicitud, gestor, estado):
     i = generar(gestor)
     Informe.objects.update(estado=estado)
-    assert "todavía no se puede editar" in editar(gestor, i, "x")
+    assert "se podrá editar cuando termine" in editar(gestor, i, "x")
     i.refresh_from_db()
     assert i.texto != "x"
 
@@ -303,7 +303,7 @@ def test_aviso_de_datos_inventados_tambien_al_editar(redactor, solicitud, gestor
 
 
 def documentos_de_prueba(solicitud, gestor_usuario):
-    """Segundo DNI, padrón indicado por un gestor, uno sin tipo y un fichero ilegible."""
+    """Segundo DNI, padrón indicado en la revisión, uno sin tipo y un fichero ilegible."""
     envio = solicitud.envio_actual
     dni_, padron, _ = (e.tipo_documento for e in solicitud.tipo.esperados.all())
     for nombre, tipo, confianza in (
@@ -330,7 +330,7 @@ Documento        | Obligatorio | Aportado
 -----------------|-------------|---------------------
 DNI              | Sí          | a.pdf (detectado, confianza alta)
                  |             | dni2.pdf (detectado, confianza baja)
-Padrón municipal | Sí          | padron.pdf (indicado por un gestor)
+Padrón municipal | Sí          | padron.pdf (indicado en la revisión)
 Fotografía       | No          | No aportado
 
 Documentos sin tipo reconocido:
@@ -346,7 +346,8 @@ def test_tabla(redactor, solicitud, gestor, crear_usuario):
     assert informes.tabla_texto(i.datos) == TABLA
     r = pagina(gestor, i)
     for texto in (
-        "dni2.pdf <small>(detectado, confianza baja)", "padron.pdf <small>(indicado por un gestor)",
+        "dni2.pdf <small>(detectado, confianza baja)",
+        "padron.pdf <small>(indicado en la revisión)",
         "<li>raro.pdf</li>", "<li>roto.pdf: Está dañado</li>", "No aportado",
     ):  # fmt: skip
         assert texto in r
@@ -449,7 +450,7 @@ def test_error_inesperado_no_revela_detalles(redactor, solicitud, gestor, monkey
 def test_solo_si_es_revisable(solicitud, gestor, estado):
     Solicitud.objects.update(estado=estado)
     r = gestor.post(RUTA + "informes/", follow=True).content.decode()
-    assert "todavía no se puede revisar" in r
+    assert "Todavía no se puede generar el informe" in r
     assert not Informe.objects.exists() and not ProcrastinateJob.objects.exists()
     assert "Generar informe" not in gestor.get(RUTA).content.decode()
 
@@ -473,7 +474,7 @@ def test_solo_se_reintenta_lo_que_fallo(redactor, solicitud, gestor, estado):
     Informe.objects.update(estado=estado)
     antes = ProcrastinateJob.objects.count()
     r = gestor.post(f"/informes/{i.pk}/reintentar/", follow=True).content.decode()
-    assert "no se puede reintentar" in r
+    assert "Solo se puede reintentar" in r
     assert ProcrastinateJob.objects.count() == antes
 
 
@@ -482,7 +483,7 @@ def test_no_se_reintenta_si_hay_otro_en_curso(redactor, solicitud, gestor):
     Informe.objects.update(estado="error")
     gestor.post(RUTA + "informes/")
     r = gestor.post(f"/informes/{i.pk}/reintentar/", follow=True).content.decode()
-    assert "no se puede reintentar" in r
+    assert "Solo se puede reintentar" in r
 
 
 def test_lo_no_visible(redactor, solicitud, gestor, monkeypatch):

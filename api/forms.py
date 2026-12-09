@@ -32,9 +32,11 @@ class TokenForm(forms.ModelForm):
     def clean_caduca(self):
         caduca, hoy = self.cleaned_data["caduca"], timezone.localdate()
         if caduca < hoy:
-            raise forms.ValidationError("La fecha ya ha pasado.")
+            raise forms.ValidationError("Elige una fecha a partir de hoy.")
         if caduca > hoy + timedelta(days=self.max_dias):
-            raise forms.ValidationError(f"Como máximo, dentro de {self.max_dias} días.")
+            raise forms.ValidationError(
+                f"Elige una fecha de como máximo dentro de {self.max_dias} días."
+            )
         return caduca
 
     def clean(self):

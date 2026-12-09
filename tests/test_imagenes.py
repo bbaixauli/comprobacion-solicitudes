@@ -415,7 +415,7 @@ def test_lo_no_admitido_no_se_procesa(anterior, gestor, contenido):
     f = anterior(contenido)
     assert "Procesar</button>" not in gestor.get(RUTA).content.decode()
     r = gestor.post(f"/ficheros/{f.pk}/reintentar/", follow=True)
-    assert "no se puede reintentar" in r.content.decode()
+    assert "Solo se pueden reintentar" in r.content.decode()
     assert Fichero.objects.get().estado == "no_procesado"
 
 

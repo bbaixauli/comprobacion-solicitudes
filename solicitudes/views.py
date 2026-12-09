@@ -12,6 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from config.listados import Columna, Listado
+from configuracion.models import LimitesSubida
 from operacion.conservacion import vence
 
 from . import formatos, informes, ocr, separacion
@@ -54,6 +55,11 @@ def inicio(request):
     return render(request, "solicitudes/inicio.html", {"listado": listado, "filtro": filtro})
 
 
+def _demasiado_grande(nombre, solucion):
+    maximo = LimitesSubida.actual().max_zip_mb
+    return f"{nombre} supera el máximo de {maximo} MB por fichero. {solucion}"
+
+
 @require_http_methods(["GET", "POST"])
 def subir(request):
     form = SubidaForm()
@@ -61,7 +67,7 @@ def subir(request):
         form = SubidaForm(request.POST, request.FILES)
         grandes = getattr(request, "ficheros_grandes", [])
         for nombre in grandes:
-            messages.error(request, f"{nombre}: supera el tamaño máximo permitido")
+            messages.error(request, _demasiado_grande(nombre, "Divídelo en varios ZIP."))
         if form.is_valid():
             sustituir = form.cleaned_data["modo"] == SubidaForm.SUSTITUIR
             sustituidas = set()
@@ -129,9 +135,9 @@ def aportar_documentos(request, numero):
     if grandes:
         # Todo o nada: no se guarda una aportación incompleta.
         for nombre in grandes:
-            messages.error(request, f"{nombre}: supera el tamaño máximo permitido")
+            messages.error(request, _demasiado_grande(nombre, "Redúcelo o envíalo aparte."))
     elif not form.is_valid():
-        messages.error(request, "Elige al menos un fichero")
+        messages.error(request, "Elige al menos un fichero para añadir.")
     else:
         sustituye = form.cleaned_data["modo"] == AportarForm.SUSTITUIR
         try:
@@ -174,7 +180,7 @@ def reintentar(request, pk):
         fichero.envio.solicitud.recalcular_estado()
         messages.success(request, "Se volverá a procesar el fichero")
     else:
-        messages.error(request, "Este fichero no se puede reintentar")
+        messages.error(request, "Solo se pueden reintentar los ficheros que han fallado.")
     return redirect("detalle", fichero.envio.solicitud.numero)
 
 
@@ -333,7 +339,7 @@ def corregir_tipo(request, pk):
     form = TipoForm(solicitud.tipo, request.POST)
     deshacer = "deshacer" in request.POST
     if not deshacer and not form.is_valid():
-        messages.error(request, "Elige un tipo de documento válido")
+        messages.error(request, "Elige uno de los tipos de documento de la lista.")
         return redirect("revisar", pk)
     with _bloqueado(d) as actual:
         if actual is None:
@@ -368,7 +374,9 @@ def reemplazar_documento(request, pk):
         if reemplazar(d, otro, request.user):
             messages.success(request, "Documento marcado como reemplazado")
         else:
-            messages.error(request, "Elige otro documento vigente de la solicitud")
+            messages.error(
+                request, "Elige en la lista el documento de esta solicitud que lo reemplaza."
+            )
     return redirect("revisar", pk)
 
 
@@ -383,7 +391,7 @@ def corregir_campos(request, pk):
                 request, "El documento se ha analizado de nuevo entretanto. Revisa los datos."
             )
         elif actual.tipo_efectivo is None:
-            messages.error(request, "Indica antes el tipo de documento")
+            messages.error(request, "Indica primero el tipo de documento para corregir sus datos.")
         else:
             enviados = {
                 clave: (
@@ -395,7 +403,9 @@ def corregir_campos(request, pk):
                 if f"campo-{clave}" in request.POST
             }
             cambios = guardar_campos(actual, enviados, request.user)
-            messages.success(request, "Correcciones guardadas" if cambios else "Sin cambios")
+            messages.success(
+                request, "Correcciones guardadas" if cambios else "No había cambios que guardar."
+            )
     return redirect("revisar", pk)
 
 
@@ -459,7 +469,7 @@ def informe(request, pk):
     if request.method == "POST":
         form = InformeForm(request.POST)
         if i.estado != Informe.Estado.LISTO:
-            messages.error(request, "El informe todavía no se puede editar")
+            messages.error(request, "El informe se podrá editar cuando termine de generarse.")
             return redirect("informe", pk)
         if form.is_valid():
             edicion = form.cleaned_data["edicion"]
@@ -507,5 +517,7 @@ def reintentar_informe(request, pk):
         if aceptado:
             generar_informe.defer(informe_id=pk)
     if not aceptado:
-        messages.error(request, "Este informe no se puede reintentar")
+        messages.error(
+            request, "Solo se puede reintentar un informe que ha fallado, si no hay otro en curso."
+        )
     return redirect("informe", pk)

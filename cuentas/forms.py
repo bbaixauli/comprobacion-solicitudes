@@ -37,7 +37,7 @@ class ConfigLDAPForm(FormularioConSecreto):
     DESTINO = {"servidor", "puerto", "cifrado", "ca_pem", "ca_sistema", "usuario_enlace"}
 
     usuario_prueba = forms.CharField(
-        label="Usuario de prueba", required=False, help_text="Solo para «Probar conexión»."
+        label="Cuenta de prueba", required=False, help_text="Solo para «Probar conexión»."
     )
 
     class Meta:

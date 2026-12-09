@@ -218,7 +218,7 @@ def test_cambiar_la_url_exige_reescribir_la_clave(admin, servidor, boton):
     admin.post("/admin/llm/", formulario(servidor, guardar=""))
     otro = Servidor()
     r = admin.post("/admin/llm/", formulario(otro, clave="", **{boton: ""}))
-    assert "Vuelve a escribirla" in r.content.decode()
+    assert "hay que volver a escribir la contraseña" in r.content.decode()
     assert otro.peticiones == []
     assert ConfigLLM.actual().url == servidor.url
     otro.http.shutdown()

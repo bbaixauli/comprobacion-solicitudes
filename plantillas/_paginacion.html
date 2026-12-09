@@ -9,6 +9,6 @@
     {% for clave, valor in listado.para_tamano %}<input type="hidden" name="{{ clave }}" value="{{ valor }}">{% endfor %}
     <label for="por-pagina">Filas por página</label>
     <select id="por-pagina" name="por_pagina">{% for n in listado.tamanos %}<option value="{{ n }}"{% if n == listado.por_pagina %} selected{% endif %}>{{ n }}</option>{% endfor %}</select>
-    <button>Aplicar</button>
+    <button>Mostrar</button>
   </form>
 </div>{% endif %}

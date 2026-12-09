@@ -11,7 +11,7 @@
 {% if sin_respaldo %}<div class="aviso error" role="alert">El texto contiene datos que no figuran en la información utilizada. Compruébalos:
   <ul>{% for x in sin_respaldo %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
 {% if informe.en_curso %}{% include "_refresco.html" with texto="Se está generando el informe." segundos=5 %}
-{% elif informe.estado == "error" %}<form method="post" action="{% url 'reintentar_informe' informe.pk %}">{% csrf_token %}<button>Reintentar</button></form>
+{% elif informe.estado == "error" %}<form method="post" action="{% url 'reintentar_informe' informe.pk %}">{% csrf_token %}<button>Reintentar informe</button></form>
 {% else %}
 <h2>Documentación</h2>
 <p><small>Según los datos revisados; no la redacta el modelo ni se puede editar. Se incluye al copiar.</small></p>

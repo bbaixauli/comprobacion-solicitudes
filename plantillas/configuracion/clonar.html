@@ -4,6 +4,6 @@
 <h1>Clonar {{ objeto }}</h1>
 <form method="post" class="ficha">{% csrf_token %}
   {{ form.as_p }}
-  <button class="boton">Clonar</button> <a href="{% url 'expedientes' %}">Cancelar</a>
+  <button class="boton">Clonar tipo de expediente</button> <a href="{% url 'expedientes' %}">Cancelar</a>
 </form>
 {% endblock %}

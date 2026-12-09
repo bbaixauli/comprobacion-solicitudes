@@ -47,18 +47,18 @@ def test_fichero_grande_no_impide_los_demas(gestor, tipo, monkeypatch):
     LimitesSubida(pk=1, max_zip_mb=1).save()
     grande = fichero("2026-001234-000009.zip", b"x" * 1_500_000)
     r = subir(gestor, grande, fichero()).content.decode()
-    assert "2026-001234-000009.zip: supera el tamaño" in r
+    assert "2026-001234-000009.zip supera el máximo de" in r
     assert "2026-001234-000001: recibido" in r
     grande.seek(0)
     r = subir(gestor, grande).content.decode()
-    assert "supera el tamaño" in r
+    assert "supera el máximo de" in r
 
 
 def test_un_fichero_grande_no_estropea_los_anteriores(gestor, tipo):
     LimitesSubida(pk=1, max_zip_mb=1).save()
     grande = fichero("2026-001234-000009.zip", b"x" * 1_500_000)
     r = subir(gestor, fichero(), grande, fichero("2026-001234-000002.zip")).content.decode()
-    assert r.count("recibido (aportación 1)") == 2 and "supera el tamaño" in r
+    assert r.count("recibido (aportación 1)") == 2 and "supera el máximo de" in r
 
 
 @pytest.mark.parametrize(("rol", "escribe"), [(None, False), ("", False), ("gestor", True)])
@@ -124,7 +124,7 @@ def test_texto_escapado(gestor, crear_fichero):
 def test_solo_se_reintenta_lo_que_fallo(gestor, crear_fichero, estado):
     f = crear_fichero(estado=estado)
     r = gestor.post(f"/ficheros/{f.pk}/reintentar/", follow=True)
-    assert "no se puede reintentar" in r.content.decode()
+    assert "Solo se pueden reintentar" in r.content.decode()
     f.refresh_from_db()
     assert f.estado == estado
 
@@ -132,7 +132,7 @@ def test_solo_se_reintenta_lo_que_fallo(gestor, crear_fichero, estado):
 def test_no_se_reintenta_un_fichero_sin_contenido(gestor, crear_fichero):
     f = crear_fichero(estado="error", archivo="", sha256="")
     assert (
-        "no se puede reintentar"
+        "Solo se pueden reintentar"
         in gestor.post(f"/ficheros/{f.pk}/reintentar/", follow=True).content.decode()
     )
     assert Fichero.objects.get().estado == "error"

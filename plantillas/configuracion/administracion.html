@@ -10,9 +10,9 @@
 </ul>
 <h2>Conexiones</h2>
 <ul class="tarjetas">
-  <li><a href="{% url 'config_llm' %}">LLM</a><p>Conexión con el modelo de lenguaje y uso de imágenes.</p></li>
-  <li><a href="{% url 'config_ldap' %}">Active Directory</a><p>Directorio de usuarios y grupos de cada perfil.</p></li>
-  <li><a href="{% url 'tokens' %}">API</a><p>Tokens para el envío automático de documentación.</p></li>
+  <li><a href="{% url 'config_llm' %}">Modelo de lenguaje (LLM)</a><p>Conexión con el modelo y uso de imágenes.</p></li>
+  <li><a href="{% url 'config_ldap' %}">Active Directory</a><p>Cuentas y grupos de cada perfil.</p></li>
+  <li><a href="{% url 'tokens' %}">Envío automático (API)</a><p>Tokens con los que otros programas envían documentación.</p></li>
 </ul>
 <h2>Apariencia</h2>
 <ul class="tarjetas">
@@ -22,7 +22,7 @@
 <ul class="tarjetas">
   <li><a href="{% url 'limites' %}">Límites de subida</a><p>Tamaño máximo de los ZIP, ficheros y páginas.</p></li>
   <li><a href="{% url 'conservacion' %}">Conservación</a><p>Plazos de borrado de solicitudes y de la auditoría.</p></li>
-  <li><a href="{% url 'estado' %}">Estado</a><p>Procesos, cola de tareas, uso del LLM, espacio y errores.</p></li>
+  <li><a href="{% url 'estado' %}">Estado</a><p>Procesos, cola de tareas, uso del modelo de lenguaje, espacio y errores.</p></li>
   <li><a href="{% url 'auditoria' %}">Auditoría</a><p>Quién ha hecho qué y cuándo.</p></li>
 </ul>
 {% endblock %}

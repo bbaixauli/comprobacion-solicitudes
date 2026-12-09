@@ -3,6 +3,7 @@
 import re
 
 import pytest
+from django.conf import settings
 
 from configuracion.models import TipoDocumento, TipoExpediente
 from solicitudes import informes
@@ -96,4 +97,48 @@ def test_mensajes_con_texto_y_rol(admin):
         '<p class="aviso success" role="status"><strong>Hecho:</strong> Límites guardados' in html
     )
     html = admin.post("/admin/expedientes/borrar/", follow=True).content.decode()
-    assert 'role="alert"><strong>Error:</strong> Selecciona al menos uno' in html
+    assert 'role="alert"><strong>Error:</strong> Marca al menos un tipo para borrarlo.' in html
+
+
+# --- Textos (manual de estilos, §7; #41)
+
+PLANTILLAS = sorted((settings.BASE_DIR / "plantillas").rglob("*.html"))
+# Verbos sueltos que no dicen qué se hace: «Guardar tipo de documento», no «Guardar».
+GENERICOS = {
+    "guardar", "enviar", "aceptar", "crear", "borrar", "copiar", "subir", "importar",
+    "aplicar", "restablecer", "clonar", "ok", "continuar", "ir", "nuevo", "nuevo tipo",
+}  # fmt: skip
+ACCION = re.compile(r"<(button|a)\b([^>]*)>(.*?)</\1>", re.S)
+# Desdoblamientos con barra, paréntesis, arroba o «x»: se usan genéricos y colectivos.
+NO_INCLUSIVO = re.compile(r"\b\w+[oe]s?/as?\b|\b\w+\((a|as|os)\)|\b\w+@s\b|\b\w+xs\b", re.I)
+# Masculinos genéricos para personas en el texto visible.
+MASCULINOS = re.compile(r"\b(gestor|gestores|administrador|administradores|usuarios?)\b", re.I)
+
+
+def _texto(fragmento, variables=" "):
+    """Texto visible: sin etiquetas ni código de plantilla; las variables, por `variables`."""
+    sin_codigo = re.sub(r"{{.*?}}", variables, fragmento, flags=re.S)
+    sin_codigo = re.sub(r"{%.*?%}|{#.*?#}", " ", sin_codigo, flags=re.S)
+    return " ".join(re.sub(r"<[^>]+>", " ", sin_codigo).split())
+
+
+@pytest.mark.parametrize("ruta", PLANTILLAS, ids=lambda p: p.name)
+def test_botones_y_enlaces_dicen_que_hacen(ruta):
+    genericos = [
+        texto
+        for _, atributos, contenido in ACCION.findall(ruta.read_text())
+        if "data-muestra" not in atributos
+        and (texto := _texto(contenido, " … ")).casefold().strip("← →") in GENERICOS
+    ]
+    assert genericos == []
+
+
+@pytest.mark.parametrize(
+    "ruta", [*PLANTILLAS, settings.BASE_DIR / "docs" / "uso.md"], ids=lambda p: p.name
+)
+def test_lenguaje_inclusivo(ruta):
+    texto = ruta.read_text()
+    if ruta.suffix == ".html":
+        texto = _texto(texto)
+    assert NO_INCLUSIVO.findall(texto) == []
+    assert MASCULINOS.findall(texto) == []
