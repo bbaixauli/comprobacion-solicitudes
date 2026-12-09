@@ -46,7 +46,9 @@
   {% elif not firmas %}<p>No tiene firma electrónica. Si está firmado, la firma es escaneada.</p>
   {% else %}<ul class="firmas">{% for f in firmas %}<li><strong>{{ f.titulo }}</strong>{% if f.datos %}: {{ f.datos|join:"; " }}{% endif %}.
     {% for a in f.avisos %}<p class="aviso warning"><strong>Atención:</strong> {{ a }}.</p>{% endfor %}</li>{% endfor %}</ul>
-  <p><small>Se comprueba que la firma está íntegra y quién la hizo, no si el certificado es de un prestador de confianza ni si estaba revocado.{% if documento.pagina_inicio %} Las firmas son del fichero completo.{% endif %}</small></p>
+  {% if afirma_activa %}<form method="post" action="{% url 'validar_firmas' documento.pk %}">{% csrf_token %}<p><button>Validar con @firma</button> Comprueba la confianza en el prestador y la revocación de los certificados.</p></form>
+  {% else %}<p><small>Se comprueba que la firma está íntegra y quién la hizo, no si el certificado es de un prestador de confianza ni si estaba revocado.</small></p>{% endif %}
+  {% if documento.pagina_inicio %}<p><small>Las firmas son del fichero completo.</small></p>{% endif %}
   {% endif %}
   {% endif %}
   <h2>Datos</h2>

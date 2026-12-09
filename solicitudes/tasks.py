@@ -3,12 +3,13 @@ import tempfile
 import uuid
 from functools import partial
 
+import procrastinate
 from django.db import transaction
 from django.utils import timezone
 from procrastinate.contrib.django import app
 
-from configuracion import llm
-from configuracion.models import ConfigLLM, LimitesSubida
+from configuracion import afirma, llm
+from configuracion.models import ConfigAfirma, ConfigLLM, LimitesSubida
 
 from . import analisis, ingesta, ocr, separacion
 from .models import Documento, Envio, Fichero, Informe, LlamadaLLM, Pagina, ValorExtraido
@@ -69,6 +70,8 @@ def procesar_fichero(fichero_id):
         log.exception("Error al procesar el fichero %s", fichero_id)
         fichero.estado, fichero.error = E.ERROR, "Error interno al procesar el fichero"
     fichero.save(update_fields=["estado", "error", "num_paginas", "firmas", "firmas_error"])
+    if fichero.firmas and ConfigAfirma.activa():
+        encolar_validacion(fichero)
     # También si ha fallado alguna página: se analiza lo que se ha podido leer.
     for documento in fichero.documentos.filter(estado=Documento.Estado.PENDIENTE):
         encolar(analizar_documento, fichero.envio, documento_id=documento.pk)
@@ -119,6 +122,75 @@ def comprobar_firmas(fichero):
         fichero.firmas, fichero.firmas_error = ocr.firmas(fichero.archivo.path), ""
     except ocr.ErrorLectura as e:
         fichero.firmas, fichero.firmas_error = None, str(e)
+
+
+# --- Validación con @firma (#54)
+
+
+class ReintentarAfirma(Exception):
+    """@firma no ha respondido: se reintenta más tarde."""
+
+
+def _resultado_afirma(estado, mensaje):
+    ahora = timezone.now().isoformat()
+    return {"estado": estado, "mensaje": mensaje[:500], "detalle": "", "fecha": ahora}
+
+
+def encolar_validacion(fichero):
+    """Marca las firmas como pendientes de @firma y encola su validación."""
+    firmas = [
+        f if f.get("error") else f | {"afirma": _resultado_afirma("pendiente", "En cola")}
+        for f in fichero.firmas or []
+    ]
+    Fichero.objects.filter(pk=fichero.pk).update(firmas=firmas)
+    fichero.firmas = firmas
+    encolar(validar_firmas_afirma, fichero.envio, fichero_id=fichero.pk)
+
+
+def validar_firmas(fichero, config):
+    """Valida con @firma cada firma del PDF. Devuelve si alguna debe reintentarse."""
+    firmas = [dict(f) for f in fichero.firmas or []]
+    if not firmas:
+        return False
+    try:
+        extraidas = ocr.firmas_para_validar(fichero.archivo.path)
+    except ocr.ErrorLectura as e:
+        extraidas = [{"error": str(e)}] * len(firmas)
+    reintentar = False
+    for firma, datos in zip(firmas, extraidas, strict=False):
+        if firma.get("error"):
+            continue
+        if datos.get("error") or datos.get("campo") != firma.get("campo"):
+            mensaje = datos.get("error") or "La firma no coincide con la comprobada"
+            firma["afirma"] = _resultado_afirma("error", f"No se puede enviar a @firma: {mensaje}")
+            continue
+        try:
+            firma["afirma"] = afirma.validar(
+                config, datos["cms"], datos["algoritmo"], datos["huella"]
+            ).como_dato()
+        except afirma.AfirmaNoDisponible as e:
+            estado = "pendiente" if e.transitorio else "error"
+            firma["afirma"] = _resultado_afirma(estado, str(e))
+            reintentar |= e.transitorio
+    # Solo las firmas: el resto del fichero lo puede estar cambiando otra tarea.
+    Fichero.objects.filter(pk=fichero.pk).update(firmas=firmas)
+    fichero.firmas = firmas
+    return reintentar
+
+
+@app.task(
+    queue="llm",
+    retry=procrastinate.RetryStrategy(
+        max_attempts=5, exponential_wait=60, retry_exceptions={ReintentarAfirma}
+    ),
+)
+def validar_firmas_afirma(fichero_id):
+    config = ConfigAfirma.activa()
+    fichero = Fichero.objects.filter(pk=fichero_id).first()
+    if config is None or fichero is None or not fichero.firmas:
+        return
+    if validar_firmas(fichero, config):
+        raise ReintentarAfirma(fichero_id)
 
 
 def preparar_analisis(documento):

@@ -6,6 +6,7 @@
     python -m solicitudes.extraccion llm FICHERO NUMERO JPEG LADO
     python -m solicitudes.extraccion girar IMAGEN GRADOS DESTINO
     python -m solicitudes.extraccion firmas FICHERO
+    python -m solicitudes.extraccion firmas_cms FICHERO
 
 Escribe JSON en la salida estándar. Con «pagina», genera IMAGEN si hace falta OCR.
 """
@@ -129,12 +130,12 @@ def ver_para_llm(ruta, numero, imagen, lado):
     im.save(imagen, "JPEG", quality=85)
 
 
-def _firmas(ruta):
+def _firmas(ruta, para_validar=False):
     """Firmas electrónicas del PDF. Un PDF que pyHanko no entiende no tiene firmas legibles."""
     from solicitudes import firmas
 
     try:
-        return {"firmas": firmas.analizar(ruta)}
+        return {"firmas": firmas.para_validar(ruta) if para_validar else firmas.analizar(ruta)}
     except Exception:  # noqa: BLE001 — contenido no confiable: cualquier fallo es un PDF raro
         return {"error": "No se han podido leer las firmas del PDF"}
 
@@ -148,6 +149,8 @@ def main(args):
             resultado = {}
         elif orden == "firmas":
             resultado = _firmas(ruta)
+        elif orden == "firmas_cms":
+            resultado = _firmas(ruta, para_validar=True)
         else:
             with open(ruta, "rb") as f:
                 formato = detectar(f.read(BYTES))

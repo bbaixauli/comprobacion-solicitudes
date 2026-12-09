@@ -21,4 +21,5 @@ urlpatterns = [
     path("documentos/<int:pk>/reemplazar/", views.reemplazar_documento, name="reemplazar"),
     path("documentos/<int:pk>/campos/", views.corregir_campos, name="corregir_campos"),
     path("documentos/<int:pk>/analizar/", views.analizar, name="analizar"),
+    path("documentos/<int:pk>/validar-firmas/", views.validar_firmas, name="validar_firmas"),
 ]

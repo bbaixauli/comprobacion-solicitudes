@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
 from config.listados import Columna, Listado
-from configuracion.models import LimitesSubida
+from configuracion.models import ConfigAfirma, LimitesSubida
 from operacion.conservacion import vence
 
 from . import firmas, formatos, informes, ocr, separacion
@@ -29,7 +29,13 @@ from .revision import (
     revisar,
 )
 from .revision import corregir_campos as guardar_campos
-from .tasks import analizar_documento, generar_informe, preparar_analisis, procesar_fichero
+from .tasks import (
+    analizar_documento,
+    encolar_validacion,
+    generar_informe,
+    preparar_analisis,
+    procesar_fichero,
+)
 
 COLUMNAS_SOLICITUDES = [
     Columna("numero", "Expediente", ("numero",)),
@@ -338,6 +344,7 @@ def documento(request, pk):
             "version": d.analisis or "",
             "candidatos": candidatos(d),
             "firmas": [firmas.describir(f) for f in d.fichero.firmas or []],
+            "afirma_activa": ConfigAfirma.activa() is not None,
         },
     )
 
@@ -434,6 +441,19 @@ def analizar(request, pk):
         else:
             messages.error(request, SIN_ANALIZAR)
     solicitud.recalcular_estado()
+    return redirect("revisar", pk)
+
+
+@require_POST
+def validar_firmas(request, pk):
+    d = _documento(request, pk)
+    if not ConfigAfirma.activa():
+        messages.error(request, "La validación con @firma no está activada.")
+    elif not d.fichero.firmas:
+        messages.error(request, "Este documento no tiene firmas electrónicas que validar.")
+    else:
+        encolar_validacion(d.fichero)
+        messages.success(request, "Se validarán las firmas con @firma")
     return redirect("revisar", pk)
 
 

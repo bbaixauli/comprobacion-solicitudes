@@ -67,6 +67,11 @@ def firmas(ruta):
     return _extraer("firmas", ruta)["firmas"]
 
 
+def firmas_para_validar(ruta):
+    """CMS y huella de cada firma, para enviarlas a @firma sin el documento."""
+    return _extraer("firmas_cms", ruta)["firmas"]
+
+
 def imagen_pagina(ruta, numero):
     """PNG de una página, para verla sin abrir el PDF en el navegador."""
     with tempfile.TemporaryDirectory() as carpeta:

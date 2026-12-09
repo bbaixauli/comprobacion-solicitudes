@@ -389,6 +389,118 @@ class ConfigLLM(ModeloConSecreto):
         )
 
 
+class ConfigAfirma(ModeloConSecreto):
+    """Conexión única (pk=1), opcional, con @firma para validar las firmas (N4–N5, #54).
+
+    El secreto es la contraseña de la cuenta o, con certificado, un JSON con el PKCS#12 en
+    base64 y su contraseña.
+    """
+
+    class Autenticacion(models.TextChoices):
+        USUARIO = "usuario", "Usuario y contraseña (UsernameToken)"
+        CERTIFICADO = "certificado", "Certificado de la aplicación (BinarySecurityToken)"
+
+    class TipoContrasena(models.TextChoices):
+        RESUMEN = "resumen", "Resumen (PasswordDigest)"
+        TEXTO = "texto", "Texto (PasswordText)"
+
+    activo = models.BooleanField(
+        "validar las firmas con @firma",
+        default=False,
+        help_text="Sin marcar, las firmas solo se comprueban en la aplicación (confianza no "
+        "verificada).",
+    )
+    url = models.CharField(
+        "dirección de los servicios",
+        max_length=500,
+        validators=[validar_url],
+        help_text="Por ejemplo, https://servidor/afirmaws/services/. Se usa el servicio "
+        "DSSAfirmaVerify. Distinta en el entorno de pruebas y en el de producción.",
+    )
+    id_aplicacion = models.CharField(
+        "identificador de aplicación", max_length=100, help_text="El del alta en @firma."
+    )
+    autenticacion = models.CharField(
+        "autenticación", max_length=12, choices=Autenticacion, default=Autenticacion.USUARIO
+    )
+    usuario = models.CharField(
+        max_length=200, blank=True, help_text="Solo con usuario y contraseña."
+    )
+    tipo_contrasena = models.CharField(
+        "envío de la contraseña",
+        max_length=8,
+        choices=TipoContrasena,
+        default=TipoContrasena.RESUMEN,
+        help_text="Solo con usuario y contraseña. El que indique el alta.",
+    )
+    parametro = models.CharField(
+        "parámetro de la petición",
+        max_length=50,
+        default="dssXML",
+        validators=[RegexValidator(r"\A[A-Za-z_][A-Za-z0-9_]*\Z", "Solo letras, cifras y _.")],
+        help_text="Nombre del parámetro de la operación verify en el WSDL del servicio.",
+    )
+    ca_pem = models.TextField(
+        "certificado de la autoridad de certificación (CA), en formato PEM",
+        blank=True,
+        help_text="Vacío: se usan las CA del sistema.",
+    )
+    ca_sistema = models.BooleanField(
+        "confiar también en las CA del sistema",
+        default=True,
+        help_text="Solo con una CA propia. Si no, se confía únicamente en ella.",
+    )
+    tls_estricto = models.BooleanField(
+        "comprobación estricta de los certificados",
+        default=True,
+        help_text="Desmárcala solo si «Diagnosticar» lo aconseja: admite CA antiguas. El "
+        "certificado se comprueba siempre.",
+    )
+    proxy_modo = models.CharField(
+        "proxy",
+        max_length=10,
+        choices=[
+            ("entorno", "El del entorno, si lo hay"),
+            ("ninguno", "Ninguno"),
+            ("propio", "El indicado"),
+        ],
+        default="entorno",
+    )
+    proxy_url = models.CharField(
+        "dirección del proxy",
+        max_length=300,
+        blank=True,
+        validators=[validar_proxy],
+        help_text="Por ejemplo, http://proxy:8080, sin usuario ni contraseña.",
+    )
+    tiempo_maximo = models.PositiveIntegerField(
+        "tiempo máximo (s)", default=30, validators=[MinValueValidator(1), MaxValueValidator(300)]
+    )
+
+    class Meta:
+        verbose_name = "configuración de @firma"
+        constraints = [models.CheckConstraint(condition=Q(pk=1), name="config_afirma_unica")]
+
+    def __str__(self):
+        return self.url
+
+    def clean(self):
+        if self.proxy_modo == "propio" and not self.proxy_url:
+            raise ValidationError({"proxy_url": "Indica la dirección del proxy."})
+        if self.autenticacion == self.Autenticacion.USUARIO and not self.usuario:
+            raise ValidationError({"usuario": "Indica el usuario del alta en @firma."})
+
+    def proxy(self):
+        """Proxy que se usará para llegar al servidor; vacío si ninguno."""
+        return ConfigLLM.proxy(self)
+
+    @classmethod
+    def activa(cls):
+        """La configuración si está activa; None si no se valida con @firma."""
+        config = cls.actual()
+        return config if config and config.activo else None
+
+
 class LimitesSubida(models.Model):
     """Límites únicos (pk=1). Sin fila guardada se aplican los valores por defecto."""
 
