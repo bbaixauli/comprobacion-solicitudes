@@ -237,7 +237,7 @@ def test_imagenes_no_validas(admin, contenido, mensaje):
 
 def test_imagen_demasiado_grande(admin):
     r = admin.post("/admin/apariencia/", datos(logo_nuevo=subir("a.png", PNG + b"\0" * 600_000)))
-    assert "no puede superar 512 KB" in r.content.decode()
+    assert "supera el máximo de 512 KB" in r.content.decode()
 
 
 def test_webp(admin):

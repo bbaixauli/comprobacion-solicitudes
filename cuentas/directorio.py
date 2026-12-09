@@ -42,7 +42,9 @@ def _errores():
     except ErrorCifrado as e:
         raise DirectorioNoDisponible(str(e)) from e
     except ldap.INVALID_CREDENTIALS as e:
-        raise DirectorioNoDisponible("Usuario o contraseña de enlace incorrectos") from e
+        raise DirectorioNoDisponible(
+            "La cuenta o la contraseña de enlace no son correctas. Revísalas."
+        ) from e
     except ldap.NO_SUCH_OBJECT as e:
         raise DirectorioNoDisponible("No existe el DN indicado") from e
     except ldap.INVALID_DN_SYNTAX as e:
@@ -162,8 +164,8 @@ class Directorio:
         with _errores(), self._enlace() as con:
             for nombre, dn in (
                 ("DN base", c.base_dn),
-                ("grupo de gestores", c.grupo_gestores),
-                ("grupo de administradores", c.grupo_admins),
+                ("grupo con perfil de gestión", c.grupo_gestores),
+                ("grupo con perfil de administración", c.grupo_admins),
             ):
                 filtro = "(objectClass=*)" if nombre == "DN base" else "(objectClass=group)"
                 try:
@@ -178,9 +180,9 @@ class Directorio:
                 return "Conexión correcta"
             encontrado = self._buscar(con, usuario)
             if encontrado is None:
-                return "Conexión correcta, pero no se encuentra el usuario de prueba"
+                return "Conexión correcta, pero no se encuentra la cuenta de prueba. Revísala."
             rol = Usuario.Rol(self._persona(con, *encontrado).rol).label
-            return f"Conexión correcta. Rol de {usuario}: {rol}"
+            return f"Conexión correcta. Perfil de {usuario}: {rol}"
 
     def diagnosticar(self) -> Informe:
         c = self.config

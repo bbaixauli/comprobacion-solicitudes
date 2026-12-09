@@ -65,9 +65,13 @@ def _borrar(request, objeto, volver, en_uso):
         else:
             objeto.pk = pk
             _registrar(request, "Borrado", objeto)
-            messages.success(request, "Borrado")
+            messages.success(request, f"«{objeto}» borrado")
         return redirect(volver)
-    return render(request, "configuracion/borrar.html", {"objeto": objeto, "volver": volver})
+    return render(
+        request,
+        "configuracion/borrar.html",
+        {"objeto": objeto, "volver": volver, "tipo": objeto._meta.verbose_name},
+    )
 
 
 def _borrar_varios(request, modelo, volver, uno, accion, en_uso):
@@ -79,7 +83,7 @@ def _borrar_varios(request, modelo, volver, uno, accion, en_uso):
     ids = {int(v) for v in datos.getlist("id") if v.isascii() and v.isdigit()}
     objetos = list(modelo.objects.filter(pk__in=ids))
     if not objetos:
-        messages.error(request, "Selecciona al menos uno")
+        messages.error(request, "Marca al menos un tipo para borrarlo.")
         return redirect(volver)
     if request.method != "POST":
         return render(
@@ -103,7 +107,7 @@ def _borrar_varios(request, modelo, volver, uno, accion, en_uso):
         _registrar(request, "Borrado", objeto)
         borrados += 1
     if borrados:
-        messages.success(request, f"Borrados: {borrados}")
+        messages.success(request, f"Tipos borrados: {borrados}")
     if en_uso_lista:
         lista = "; ".join(en_uso_lista)
         messages.error(request, f"No se han borrado {len(en_uso_lista)} ({en_uso}): {lista}")
@@ -175,7 +179,7 @@ def expediente_borrar(request, pk):
         request,
         get_object_or_404(TipoExpediente, pk=pk),
         "expedientes",
-        "No se puede borrar: hay solicitudes de este tipo. Puedes desactivarlo.",
+        "No se puede borrar porque hay solicitudes de este tipo. Si ya no se usa, desactívalo.",
     )
 
 
@@ -188,7 +192,7 @@ def expedientes_borrar(request):
         "expedientes",
         "expediente_borrar",
         "borrar tipo de expediente",
-        "hay solicitudes de esos tipos; puedes desactivarlos",
+        "hay solicitudes de esos tipos; si ya no se usan, desactívalos",
     )
 
 
@@ -226,7 +230,8 @@ def documento_borrar(request, pk):
         request,
         get_object_or_404(TipoDocumento, pk=pk),
         "documentos",
-        "No se puede borrar: lo usa algún tipo de expediente o alguna corrección.",
+        "No se puede borrar porque lo espera algún tipo de expediente o tiene correcciones "
+        "guardadas. Quítalo antes de los tipos de expediente que lo esperan.",
     )
 
 
@@ -288,7 +293,11 @@ def excel_importar(request):
     errores = []
     if enviado:
         if getattr(request, "ficheros_grandes", None):
-            form.add_error(None, "El fichero supera el tamaño máximo de subida.")
+            form.add_error(
+                None,
+                f"El fichero supera el máximo de {LimitesSubida.actual().max_zip_mb} MB. "
+                "Comprueba que es el libro de configuración.",
+            )
         elif form.is_valid():
             try:
                 # Importación y registro juntos: no hay cambios sin rastro.
@@ -347,7 +356,13 @@ def config_llm(request):
     return render(
         request,
         "configuracion/simple.html",
-        {"form": form, "titulo": "LLM", "probar": True, "diagnostico": diagnostico},
+        {
+            "form": form,
+            "titulo": "Modelo de lenguaje (LLM)",
+            "boton": "Guardar conexión",
+            "probar": True,
+            "diagnostico": diagnostico,
+        },
     )
 
 
@@ -360,5 +375,7 @@ def limites(request):
         messages.success(request, "Límites guardados")
         return redirect("limites")
     return render(
-        request, "configuracion/simple.html", {"form": form, "titulo": "Límites de subida"}
+        request,
+        "configuracion/simple.html",
+        {"form": form, "titulo": "Límites de subida", "boton": "Guardar límites"},
     )

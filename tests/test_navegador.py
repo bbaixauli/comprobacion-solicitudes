@@ -57,13 +57,13 @@ def pagina(live_server, crear_usuario, monkeypatch):
 def test_definir_un_expediente_completo(pagina):
     pagina.click("nav >> text=Administración")
     pagina.click("text=Tipos de documento")
-    pagina.click("text=Nuevo tipo")
+    pagina.click("text=Crear tipo de documento")
     pagina.fill("[name=nombre]", "DNI")
     for i, clave in enumerate(("nif", "caducidad")):
         pagina.click("text=Añadir fila")
         pagina.fill(f"[name=filas-{i}-clave]", clave)
         pagina.fill(f"[name=filas-{i}-etiqueta]", clave.upper())
-    pagina.click("button:text-is('Guardar')")
+    pagina.click("button:text-is('Guardar tipo de documento')")
     pagina.wait_for_selector("text=Cambios guardados")
     assert [c.clave for c in TipoDocumento.objects.get().campos.all()] == ["nif", "caducidad"]
 
@@ -72,7 +72,7 @@ def test_definir_un_expediente_completo(pagina):
     pagina.click("text=Añadir fila")
     pagina.fill("[name=filas-2-clave]", "nombre")
     pagina.fill("[name=filas-2-etiqueta]", "Nombre")
-    pagina.click("button:text-is('Guardar')")
+    pagina.click("button:text-is('Guardar tipo de documento')")
     pagina.wait_for_load_state()
     pagina.wait_for_selector("text=Cambios guardados")
     claves = [c.clave for c in TipoDocumento.objects.get().campos.all()]
@@ -80,12 +80,12 @@ def test_definir_un_expediente_completo(pagina):
 
     pagina.click("nav >> text=Administración")
     pagina.click("text=Tipos de expediente")
-    pagina.click("text=Nuevo tipo")
+    pagina.click("text=Crear tipo de expediente")
     pagina.fill("[name=codigo]", "000001")
     pagina.fill("[name=nombre]", "Beca")
     pagina.click("text=Añadir fila")
     pagina.select_option("[name=filas-0-tipo_documento]", label="DNI")
-    pagina.click("button:text-is('Guardar')")
+    pagina.click("button:text-is('Guardar tipo de expediente')")
     pagina.wait_for_url(re.compile(r"/admin/expedientes/\d+/"))
     esperado = TipoExpediente.objects.get().esperados.get()
     assert esperado.obligatorio
@@ -106,7 +106,7 @@ def test_subir_procesar_y_ver_texto(pagina, tmp_path, datos):
     )
     pagina.click("text=Subir ZIP")
     pagina.set_input_files("[name=ficheros]", ruta)
-    pagina.click("button:text-is('Subir')")
+    pagina.click("button:text-is('Subir ZIP')")
     pagina.wait_for_selector("text=recibido (aportación 1)")
 
     def trabajar():  # en otro hilo: Playwright ya ocupa el bucle asíncrono de este
@@ -179,7 +179,7 @@ def test_subir_revisar_y_corregir(pagina, tmp_path, datos):
 
     pagina.click("text=Subir ZIP")
     pagina.set_input_files("[name=ficheros]", ruta)
-    pagina.click("button:text-is('Subir')")
+    pagina.click("button:text-is('Subir ZIP')")
     pagina.wait_for_selector("text=recibido (aportación 1)")
     esperar_worker()
     pagina.click("a:text-is('2026-001234-000001')")
@@ -236,7 +236,8 @@ def test_subir_revisar_y_corregir(pagina, tmp_path, datos):
         pagina.wait_for_selector("#copiado:text-is('Copiado')")
         copiado = pagina.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n")
         assert copiado.startswith("DOCUMENTACIÓN DEL EXPEDIENTE 2026-001234-000001")
-        assert "padrón".casefold() in copiado.casefold() and "b.pdf (indicado por" in copiado
+        assert "padrón".casefold() in copiado.casefold()
+        assert "b.pdf (indicado en la revisión)" in copiado
         assert copiado.endswith("\n\nInforme editado")
     servidor.http.shutdown()
     servidor.http.server_close()
@@ -268,12 +269,12 @@ def test_separar_un_fichero(pagina, crear_fichero, datos):
     f = crear_fichero(estado="procesado", num_paginas=3, formato="pdf")
     d = Documento.objects.create(fichero=f, estado="analizado", varios_documentos=True)
     pagina.goto(f"/documentos/{d.pk}/")
-    pagina.click("a:text-is('Separarlo')")
+    pagina.click("a:text-is('Separar los documentos')")
     esperar(pagina, "[...document.images].every((i) => i.complete && i.naturalWidth > 100)")
     if os.environ.get("CAPTURA"):
         pagina.screenshot(path=os.environ["CAPTURA"], full_page=True)
     pagina.check("[name=inicio][value='3']")
-    pagina.click("button:text-is('Guardar')")
+    pagina.click("button:text-is('Guardar separación')")
     pagina.wait_for_selector("text=Documentos en el fichero: 2")
     assert list(f.documentos.values_list("pagina_inicio", "pagina_fin").order_by("pk")) == [
         (1, 2), (3, 3)
@@ -288,9 +289,9 @@ def test_borrar_varios_tipos_de_documento(pagina):
     todos.check()
     pagina.uncheck("[aria-label='Seleccionar C']")
     assert todos.evaluate("e => e.indeterminate")
-    pagina.click("text=Borrar seleccionados")
-    pagina.click("button:text-is('Borrar')")
-    pagina.wait_for_selector("text=Borrados: 2")
+    pagina.click("text=Borrar los seleccionados")
+    pagina.click("button.peligro")
+    pagina.wait_for_selector("text=Tipos borrados: 2")
     assert list(TipoDocumento.objects.values_list("nombre", flat=True)) == ["C"]
 
 
@@ -302,8 +303,8 @@ def test_importar_configuracion_desde_excel(pagina, tmp_path):
     ruta.write_bytes(excel.exportar())
     TipoDocumento.objects.all().delete()
     pagina.goto("/admin/documentos/")
-    pagina.click("text=Importar")
+    pagina.click("text=Importar desde Excel")
     pagina.set_input_files("[name=fichero]", str(ruta))
-    pagina.click("button:text-is('Importar')")
+    pagina.click("button:text-is('Importar configuración')")
     pagina.wait_for_selector("text=Importado. Documentos: 1 nuevos")
     assert TipoDocumento.objects.get().nombre == "DNI"

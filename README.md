@@ -13,8 +13,8 @@ Aplicación web para revisar la documentación de solicitudes administrativas. R
 
 | Perfil | Puede |
 |---|---|
-| Gestor | Subir documentación, revisar, corregir y generar informes |
-| Administrador | Lo anterior y configurar tipos de expediente y documento, prompts, LLM, directorio, límites y conservación; consultar auditoría y estado |
+| Gestión | Subir documentación, revisar, corregir y generar informes |
+| Administración | Lo anterior y configurar tipos de expediente y documento, prompts, LLM, directorio, límites y conservación; consultar auditoría y estado |
 
 ## Probarlo
 
@@ -38,7 +38,7 @@ Para ver un expediente completo:
 
 | Documento | Para |
 |---|---|
-| [Uso](docs/uso.md) | Gestores y administradores |
+| [Uso](docs/uso.md) | Personal de gestión y de administración |
 | [Instalación](docs/instalacion.md) | Quien despliega la aplicación |
 | [API](docs/api.md) | Quien envía documentación desde un proceso automático |
 | [Operación](docs/operacion.md) | Copias, restauración, incidencias y conservación |

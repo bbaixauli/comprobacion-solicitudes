@@ -70,7 +70,7 @@ En **LLM** y **Active Directory**, **Diagnosticar** indica, sin enviar la clave 
 - **`localhost`** en la URL es el propio contenedor.
 
 ## Active Directory
-Hacen falta el servidor, una cuenta de solo lectura, el DN base y los DN de los grupos de gestores y administradores. Si la CA es interna, su certificado en PEM.
+Hacen falta el servidor, una cuenta de solo lectura, el DN base y los DN de los grupos con perfil de gestión y de administración. Si la CA es interna, su certificado en PEM.
 - Se admiten grupos anidados. El grupo principal de una cuenta no cuenta.
 - El rol se lee al entrar: un cambio de grupo tarda como máximo 8 horas.
 - Un dominio y un servidor.

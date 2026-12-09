@@ -16,7 +16,7 @@
   {% if user.is_authenticated %}
   <form class="usuario" method="post" action="{% url 'salir' %}">{% csrf_token %}
     {% if apariencia.url_ayuda %}<a href="{{ apariencia.url_ayuda }}">Ayuda</a>{% endif %}
-    <span>{{ user.get_full_name|default:user.username }} ({{ user.get_rol_display }})</span>
+    <span>{{ user.get_full_name|default:user.username }} ({% if user.rol %}perfil de {{ user.get_rol_display|lower }}{% else %}sin acceso{% endif %})</span>
     <button>Cerrar sesión</button>
   </form>
   {% elif apariencia.url_ayuda %}<p class="usuario"><a href="{{ apariencia.url_ayuda }}">Ayuda</a></p>{% endif %}

@@ -11,7 +11,7 @@
       <span><input type="checkbox" name="inicio" value="{{ n }}"{% if n in marcadas %} checked{% endif %}{% if n == 1 %} disabled{% endif %}> Página {{ n }}: empieza un documento</span></label>
   {% endfor %}</div>
   {% if confirmar %}<p class="aviso error"><label><input type="checkbox" name="confirmar"> Confirmo que se pierdan las correcciones de los documentos que dejan de existir</label></p>{% endif %}
-  <button class="boton">Guardar</button>
+  <button class="boton">Guardar separación</button>
   <button name="detectar">Volver a detectar</button>
 </form>
 {% endblock %}

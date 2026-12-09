@@ -6,6 +6,6 @@
   <ul>{% for o in objetos %}<li>{{ o }}</li>{% endfor %}</ul>
   {% for o in objetos %}<input type="hidden" name="id" value="{{ o.pk }}">{% endfor %}
   <p>Esta acción no se puede deshacer. Los que estén en uso no se borrarán.</p>
-  <button class="boton peligro">Borrar</button> <a href="{% url volver %}">Cancelar</a>
+  <button class="boton peligro">Borrar {{ objetos|length }} {{ titulo }}</button> <a href="{% url volver %}">Cancelar</a>
 </form>
 {% endblock %}

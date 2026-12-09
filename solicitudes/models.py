@@ -253,8 +253,8 @@ class Fichero(Recuperable):
 class Pagina(models.Model):
     class Origen(models.TextChoices):
         NATIVO = "nativo", "Texto del PDF"
-        OCR = "ocr", "OCR"
-        MIXTO = "mixto", "Texto del PDF y OCR"
+        OCR = "ocr", "Reconocimiento de texto (OCR)"
+        MIXTO = "mixto", "Texto del PDF y reconocimiento de texto (OCR)"
         ERROR = "error", "Error"
 
     fichero = models.ForeignKey(Fichero, models.CASCADE, related_name="paginas")

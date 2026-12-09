@@ -46,7 +46,10 @@ class FormularioConSecreto(forms.ModelForm):
             if not self.instance.clave_cifrada:
                 self.add_error("clave", "La contraseña es obligatoria.")
             elif self.DESTINO & set(self.changed_data):
-                self.add_error("clave", "Vuelve a escribirla: has cambiado datos de la conexión.")
+                self.add_error(
+                    "clave",
+                    "Al cambiar los datos de la conexión hay que volver a escribir la contraseña.",
+                )
         return datos
 
     def _post_clean(self):

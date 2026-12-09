@@ -2,7 +2,7 @@
 
 Los listados muestran 25 filas por página; debajo de la tabla se puede elegir 10, 25, 50 o 100. Pulsando el título de una columna se ordena por ella, y pulsándolo otra vez se invierte el orden. Los filtros conservan el orden y el número de filas elegidos.
 
-## Gestores
+## Perfil de gestión
 
 ### Subir documentación
 En **Solicitudes → Subir ZIP**. El nombre debe empezar por el número de expediente, por ejemplo `2026-001234-000001.zip` o `2026-001234-000001_subsanacion.zip`. Se pueden subir varios a la vez; cada uno muestra su resultado.
@@ -30,7 +30,7 @@ Abre un documento. A la izquierda está la página y a la derecha, sus datos; ca
 - **Datos que no figuran en la información utilizada**: pueden ser inventados o un cálculo del modelo. La ausencia de avisos no garantiza que el texto sea correcto.
 - **Los datos han cambiado**: genera otro.
 
-## Administradores
+## Perfil de administración
 Las pantallas de administración están agrupadas en **Administración**, en la barra de navegación.
 
 ### Tipos de documento
@@ -68,14 +68,14 @@ El **prompt del informe** admite variables:
 | `{{no_reconocidos}}`, `{{sin_analizar}}` | El resto |
 | `{{informacion}}` | Todo lo anterior; se añade si no usas ninguna de datos |
 
-### API
-En **API** se activa la entrada automática y se crean los [tokens](api.md#tokens). Está desactivada hasta que se active.
+### Envío automático (API)
+En **Envío automático (API)** se activa la entrada automática y se crean los [tokens](api.md#tokens). Está desactivada hasta que se active.
 
 ### Conservación
 En **Conservación** está el plazo por defecto; cada tipo puede usar ese, uno propio o no borrar nunca. Cuenta desde la última aportación. **Sin plazo no se borra nada.** El borrado es diario y definitivo; si un cambio fuera a borrar solicitudes ya, pide confirmación. Una solicitud se puede **retener** desde su página.
 
 ### Otras pantallas
-- **LLM**: conexión, modelo y formato de salida. «Probar conexión» indica qué formatos admite, si ve imágenes y su contexto. Con un modelo con visión se pueden enviar también **imágenes de las páginas** (nunca, solo las leídas con OCR o todas): ayudan con escaneados difíciles, pero envían al servidor imágenes de DNI, firmas y fotografías. Lo que el modelo lea en la imagen y no coincida con el texto queda señalado.
-- **Active Directory**: «Probar conexión» admite un usuario para ver qué rol tendría.
+- **Modelo de lenguaje (LLM)**: conexión, modelo y formato de salida. «Probar conexión» indica qué formatos admite, si ve imágenes y su contexto. Con un modelo con visión se pueden enviar también **imágenes de las páginas** (nunca, solo las leídas con reconocimiento de texto, OCR, o todas): ayudan con escaneados difíciles, pero envían al servidor imágenes de DNI, firmas y fotografías. Lo que el modelo lea en la imagen y no coincida con el texto queda señalado.
+- **Active Directory**: «Probar conexión» admite una cuenta de prueba para ver qué perfil tendría.
 - **Estado**: procesos, cola, errores, uso del LLM y espacio en disco.
 - **Auditoría**: accesos, consultas, descargas y cambios. Las consultas repetidas se registran una vez cada diez minutos.

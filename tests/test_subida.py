@@ -32,7 +32,7 @@ def test_subir_varios_con_resultado_por_fichero(gestor, tipo):
     ).content.decode()
     assert "2026-001234-000001: recibido (aportación 1)" in r
     assert "2026-001234-000002: recibido" in r
-    assert "malo.zip: El nombre debe empezar" in r
+    assert "malo.zip: El nombre del fichero debe empezar" in r
     assert "2026-001234-000003.zip: El fichero no es un ZIP" in r
     assert "2026-001234-000004.zip: El fichero no es un ZIP" in r
     assert Solicitud.objects.count() == 2
@@ -47,18 +47,18 @@ def test_fichero_grande_no_impide_los_demas(gestor, tipo, monkeypatch):
     LimitesSubida(pk=1, max_zip_mb=1).save()
     grande = fichero("2026-001234-000009.zip", b"x" * 1_500_000)
     r = subir(gestor, grande, fichero()).content.decode()
-    assert "2026-001234-000009.zip: supera el tamaño" in r
+    assert "2026-001234-000009.zip supera el máximo de" in r
     assert "2026-001234-000001: recibido" in r
     grande.seek(0)
     r = subir(gestor, grande).content.decode()
-    assert "supera el tamaño" in r
+    assert "supera el máximo de" in r
 
 
 def test_un_fichero_grande_no_estropea_los_anteriores(gestor, tipo):
     LimitesSubida(pk=1, max_zip_mb=1).save()
     grande = fichero("2026-001234-000009.zip", b"x" * 1_500_000)
     r = subir(gestor, fichero(), grande, fichero("2026-001234-000002.zip")).content.decode()
-    assert r.count("recibido (aportación 1)") == 2 and "supera el tamaño" in r
+    assert r.count("recibido (aportación 1)") == 2 and "supera el máximo de" in r
 
 
 @pytest.mark.parametrize(("rol", "escribe"), [(None, False), ("", False), ("gestor", True)])
@@ -124,7 +124,7 @@ def test_texto_escapado(gestor, crear_fichero):
 def test_solo_se_reintenta_lo_que_fallo(gestor, crear_fichero, estado):
     f = crear_fichero(estado=estado)
     r = gestor.post(f"/ficheros/{f.pk}/reintentar/", follow=True)
-    assert "no se puede reintentar" in r.content.decode()
+    assert "Solo se pueden reintentar" in r.content.decode()
     f.refresh_from_db()
     assert f.estado == estado
 
@@ -132,7 +132,7 @@ def test_solo_se_reintenta_lo_que_fallo(gestor, crear_fichero, estado):
 def test_no_se_reintenta_un_fichero_sin_contenido(gestor, crear_fichero):
     f = crear_fichero(estado="error", archivo="", sha256="")
     assert (
-        "no se puede reintentar"
+        "Solo se pueden reintentar"
         in gestor.post(f"/ficheros/{f.pk}/reintentar/", follow=True).content.decode()
     )
     assert Fichero.objects.get().estado == "error"
@@ -155,3 +155,18 @@ def test_ficheros_ordenados_por_ruta(gestor, crear_fichero):
         Fichero.objects.create(envio=f.envio, ruta_original=ruta, archivo="a", sha256="a" * 64)
     r = gestor.get("/solicitudes/2026-001234-000001/")
     assert [x.ruta_original for x in r.context["ficheros"]] == ["a.pdf", "b.pdf", "c.pdf"]
+
+
+def test_errores_de_ingesta_explican_como_resolverlo(gestor, tipo):
+    r = subir(gestor, fichero("documentacion.zip"), fichero(contenido=b"no")).content.decode()
+    assert "documentacion.zip: El nombre del fichero debe empezar por el número de expediente" in r
+    assert "Cámbiale el nombre y súbelo de nuevo." in r
+    assert "está dañado. Vuelve a crearlo y súbelo de nuevo." in r
+    detalle = "/solicitudes/2026-001234-000001/"
+    subir(gestor, fichero())
+    r = gestor.post(
+        detalle + "aportar/",
+        {"ficheros": [SimpleUploadedFile("hoja.xlsx", b"PK\x03\x04x")]},
+        follow=True,
+    ).content.decode()
+    assert "hoja.xlsx: este tipo de fichero no se admite. Envía PDF" in r

@@ -4,6 +4,6 @@
 <h1>Borrar {{ objeto }}</h1>
 <form method="post" class="ficha">{% csrf_token %}
   <p>Esta acción no se puede deshacer.</p>
-  <button class="boton peligro">Borrar</button> <a href="{% url volver %}">Cancelar</a>
+  <button class="boton peligro">Borrar {{ tipo }}</button> <a href="{% url volver %}">Cancelar</a>
 </form>
 {% endblock %}

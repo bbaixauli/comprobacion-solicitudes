@@ -198,7 +198,7 @@ def test_cambiar_el_destino_exige_reescribir_la_clave(admin, cambio, boton):
         datos = formulario(clave="", **cambio)
         datos.pop("guardar")
         r = admin.post("/admin/ldap/", datos | {boton: ""})
-    assert "Vuelve a escribirla" in r.content.decode()
+    assert "hay que volver a escribir la contraseña" in r.content.decode()
     m.assert_not_called()
     assert ConfigLDAP.actual().servidor == "127.0.0.1"
 

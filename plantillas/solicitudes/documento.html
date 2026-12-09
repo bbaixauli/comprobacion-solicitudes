@@ -23,8 +23,8 @@
   {% if documento.tipo_corregido %}<p>Confirmado como <strong>{{ documento.tipo_manual_nombre|default:"ninguno de los esperados" }}</strong> por {{ documento.corregido_por }} el {{ documento.corregido|fecha_hora }}.</p>{% endif %}
   {% if documento.imagenes %}<p><small>Analizado también con la imagen de {{ documento.imagenes }} página{{ documento.imagenes|pluralize }}.</small></p>{% endif %}
   {% if documento.aviso %}<p class="aviso">{{ documento.aviso }}.</p>{% endif %}
-  {% if documento.varios_documentos %}<p class="aviso">Puede contener varios documentos. Solo se ha analizado como uno. <a href="{% url 'separar' documento.fichero.pk %}">Separarlo</a></p>{% endif %}
-  {% if documento.en_curso %}<p class="aviso">Se está analizando. <a href="">Actualizar</a></p>{% else %}
+  {% if documento.varios_documentos %}<p class="aviso">Puede contener varios documentos. Solo se ha analizado como uno. <a href="{% url 'separar' documento.fichero.pk %}">Separar los documentos</a></p>{% endif %}
+  {% if documento.en_curso %}<p class="aviso">Se está analizando. <a href="">Actualizar la página</a></p>{% else %}
   <form method="post" action="{% url 'corregir_tipo' documento.pk %}" class="ficha">{% csrf_token %}
     {{ form.as_p }}
     <button>Corregir o confirmar tipo</button>

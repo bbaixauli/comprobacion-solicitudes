@@ -44,19 +44,21 @@ def _comprobar_svg(datos):
     try:
         raiz = ElementTree.fromstring(datos, forbid_dtd=True)
     except (ElementTree.ParseError, DefusedXmlException, ValueError) as e:
-        raise ImagenNoValida("El SVG no se puede leer.") from e
+        raise ImagenNoValida("El SVG está dañado o no se puede leer. Expórtalo de nuevo.") from e
     if _local(raiz.tag) != "svg":
         raise ImagenNoValida("No es un SVG.")
     for elemento in raiz.iter():
         nombre = _local(elemento.tag)
         if nombre in PROHIBIDOS:
-            raise ImagenNoValida(f"El SVG no puede contener «{nombre}».")
+            raise ImagenNoValida(
+                f"El SVG no puede contener «{nombre}». Expórtalo de nuevo solo con formas."
+            )
         if nombre == "style" and re.search(r"@import|url\(\s*['\"]?(?!#)", elemento.text or ""):
             raise ImagenNoValida("El SVG no puede cargar recursos externos.")
         for atributo, valor in elemento.attrib.items():
             local = _local(atributo)
             if local.startswith("on"):
-                raise ImagenNoValida("El SVG no puede contener código.")
+                raise ImagenNoValida("El SVG no puede contener código. Expórtalo de nuevo sin él.")
             if local == "href" and _referencia_externa(valor):
                 raise ImagenNoValida("El SVG no puede enlazar recursos externos.")
             if re.search(r"url\(\s*['\"]?(?!#)", valor) or "javascript:" in valor.lower():
@@ -77,13 +79,17 @@ def tipo(datos):
 def guardar(fichero):
     """Valida el fichero subido y lo guarda. Devuelve el nombre en disco: «<huella>.<ext>»."""
     if fichero.size > MAX_BYTES:
-        raise ImagenNoValida(f"La imagen no puede superar {MAX_BYTES // 1024} KB.")
+        raise ImagenNoValida(
+            f"La imagen supera el máximo de {MAX_BYTES // 1024} KB. Redúcela o usa un SVG."
+        )
     datos = fichero.read(MAX_BYTES + 1)
     if len(datos) > MAX_BYTES:
-        raise ImagenNoValida(f"La imagen no puede superar {MAX_BYTES // 1024} KB.")
+        raise ImagenNoValida(
+            f"La imagen supera el máximo de {MAX_BYTES // 1024} KB. Redúcela o usa un SVG."
+        )
     extension = tipo(datos)
     if extension is None:
-        raise ImagenNoValida("Debe ser una imagen SVG, PNG o WebP.")
+        raise ImagenNoValida("Sube una imagen SVG, PNG o WebP.")
     if extension == "svg":
         _comprobar_svg(datos)
     nombre = f"{hashlib.sha256(datos).hexdigest()}.{extension}"

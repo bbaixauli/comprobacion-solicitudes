@@ -8,7 +8,7 @@
 {% if solicitud.estado == "procesando" %}{% include "_refresco.html" with texto="Se está procesando." segundos=10 %}{% endif %}
 {% if user.es_admin %}<form method="post" action="{% url 'retener' solicitud.numero %}">{% csrf_token %}<input type="hidden" name="retenida" value="{{ solicitud.retenida|yesno:"0,1" }}"><button>{{ solicitud.retenida|yesno:"Dejar de retener,Retener (no borrar)" }}</button></form>{% endif %}
 {% if envio %}
-{% if not es_actual %}<p class="aviso">Estás viendo la solicitud como quedó tras la aportación {{ envio.version }}. <a href="{% url 'detalle' solicitud.numero %}">Ver la actual</a></p>{% endif %}
+{% if not es_actual %}<p class="aviso">Estás viendo la solicitud como quedó tras la aportación {{ envio.version }}. <a href="{% url 'detalle' solicitud.numero %}">Ver la versión actual</a></p>{% endif %}
 {% if revision.faltan %}
 <div class="aviso error" role="alert"><strong>Falta documentación obligatoria:</strong>
   <ul>{% for e in revision.faltan %}<li>{{ e.esperado.tipo_documento }}</li>{% endfor %}</ul>
@@ -65,7 +65,7 @@
 {% if es_actual %}<details><summary>Añadir documentación</summary>
 <form method="post" enctype="multipart/form-data" action="{% url 'aportar' solicitud.numero %}" class="ficha">{% csrf_token %}
   {{ form.as_p }}
-  <button class="boton">Enviar</button>
+  <button class="boton">Añadir documentación</button>
 </form></details>{% endif %}
 
 <h2>Ficheros</h2>
@@ -79,8 +79,8 @@
     <td>{{ f.get_estado_display }}{% if f.duplicado_de %} en la aportación {{ f.duplicado_de.envio.version }}{% endif %}{% if f.error %}<br><span class="errorlist">{{ f.error }}</span>{% endif %}</td>
     <td>{% if f.num_paginas %}{{ f.leidas }} de {{ f.num_paginas }}{% endif %}</td>
     <td>
-      {% if f.leidas %}<a href="{% url 'texto' f.pk %}">Ver texto</a>{% endif %}
-      {% if f.se_puede_reintentar %}<form method="post" action="{% url 'reintentar' f.pk %}">{% csrf_token %}<button>{% if f.estado == "error" %}Reintentar{% else %}Procesar{% endif %}</button></form>{% endif %}
+      {% if f.leidas %}<a href="{% url 'texto' f.pk %}">Ver texto<span class="oculto"> de {{ f.ruta_original }}</span></a>{% endif %}
+      {% if f.se_puede_reintentar %}<form method="post" action="{% url 'reintentar' f.pk %}">{% csrf_token %}<button>{% if f.estado == "error" %}Reintentar{% else %}Procesar{% endif %}<span class="oculto"> {{ f.ruta_original }}</span></button></form>{% endif %}
     </td>
   </tr>{% empty %}<tr><td colspan="5">Sin ficheros todavía.</td></tr>{% endfor %}
   </tbody>

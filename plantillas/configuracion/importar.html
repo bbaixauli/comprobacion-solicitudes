@@ -12,7 +12,7 @@
 </div>
 <form method="post" enctype="multipart/form-data" class="ficha">{% csrf_token %}
   {{ form.as_p }}
-  <button class="boton">Importar</button>
+  <button class="boton">Importar configuración</button>
 </form>
 {% if num_errores %}
 <h2>No se ha importado nada: {{ num_errores }} error{{ num_errores|pluralize:"es" }}</h2>

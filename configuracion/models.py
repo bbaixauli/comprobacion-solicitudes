@@ -19,7 +19,9 @@ class TipoExpediente(models.Model):
         "código",
         max_length=6,
         unique=True,
-        validators=[RegexValidator(r"\A[0-9]{6}\Z", "Deben ser seis dígitos.")],
+        validators=[
+            RegexValidator(r"\A[0-9]{6}\Z", "Escribe las seis cifras, por ejemplo 001234.")
+        ],
         help_text="Las seis cifras TTTTTT del número de expediente. No se puede cambiar después.",
     )
     nombre = models.CharField(max_length=200)
@@ -84,13 +86,15 @@ class TipoExpediente(models.Model):
 def no_reservado(valor):
     # «otro» es la respuesta del LLM cuando no reconoce el documento.
     if valor.strip().lower() == "otro":
-        raise ValidationError("«Otro» es un nombre reservado.")
+        raise ValidationError("«Otro» está reservado. Elige otro nombre.")
 
 
 class TipoDocumento(models.Model):
     nombre = models.CharField(max_length=200, validators=[no_reservado])
     descripcion = models.TextField(
-        "descripción", blank=True, help_text="Ayuda al LLM a reconocer el documento."
+        "descripción",
+        blank=True,
+        help_text="Ayuda al modelo de lenguaje (LLM) a reconocer el documento.",
     )
     generar_resumen = models.BooleanField(
         default=False, help_text="Genera un párrafo que resume el contenido."
@@ -98,7 +102,8 @@ class TipoDocumento(models.Model):
     pregunta = models.CharField(
         max_length=500,
         blank=True,
-        help_text="El LLM la responde con citas, por ejemplo: ¿justifica la necesidad?",
+        help_text="El modelo de lenguaje la responde con citas, por ejemplo: ¿justifica la "
+        "necesidad?",
     )
 
     class Meta:
@@ -227,7 +232,9 @@ class ConfigLLM(ModeloConSecreto):
         help_text="Por ejemplo, https://servidor/v1. Con http los documentos viajan sin cifrar.",
     )
     ca_pem = models.TextField(
-        "certificado de la CA (PEM)", blank=True, help_text="Vacío: se usan las CA del sistema."
+        "certificado de la autoridad de certificación (CA), en formato PEM",
+        blank=True,
+        help_text="Vacío: se usan las CA del sistema.",
     )
     ca_sistema = models.BooleanField(
         "confiar también en las CA del sistema",
@@ -271,7 +278,7 @@ class ConfigLLM(ModeloConSecreto):
 
     class Vision(models.TextChoices):
         NUNCA = "nunca", "No enviar imágenes"
-        OCR = "ocr", "Solo de las páginas leídas con OCR"
+        OCR = "ocr", "Solo de las páginas con reconocimiento de texto (OCR)"
         SIEMPRE = "siempre", "De todas las páginas"
 
     vision = models.CharField(

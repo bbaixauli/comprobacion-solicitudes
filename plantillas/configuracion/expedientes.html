@@ -3,7 +3,7 @@
 {% load static %}
 {% block contenido %}
 <h1>Tipos de expediente</h1>
-<p><a class="boton" href="{% url 'expediente_nuevo' %}">Nuevo tipo</a></p>
+<p><a class="boton" href="{% url 'expediente_nuevo' %}">Crear tipo de expediente</a></p>
 {% include "configuracion/_excel.html" with tablas="expedientes" %}
 <form method="get" action="{% url 'expedientes_borrar' %}">
 <div class="tabla" tabindex="0" role="region" aria-label="Tipos de expediente"><table>
@@ -15,11 +15,11 @@
     <td>{{ t.codigo }}</td><td><a href="{% url 'expediente' t.pk %}">{{ t.nombre }}</a></td>
     <td class="num">{{ t.num_documentos|numero }}</td><td>{{ t.prompt_informe|yesno:"Sí,Sin definir" }}</td>
     <td>{{ t.activo|yesno:"Activo,Inactivo" }}</td>
-    <td><a href="{% url 'expediente_clonar' t.pk %}">Clonar</a> · <a href="{% url 'expediente_borrar' t.pk %}">Borrar</a></td>
+    <td><a href="{% url 'expediente_clonar' t.pk %}">Clonar<span class="oculto"> «{{ t.nombre }}»</span></a> · <a href="{% url 'expediente_borrar' t.pk %}">Borrar<span class="oculto"> «{{ t.nombre }}»</span></a></td>
   </tr>{% empty %}<tr><td colspan="7">Todavía no hay tipos de expediente.</td></tr>{% endfor %}
   </tbody>
 </table></div>
-{% if listado %}<p><button>Borrar seleccionados</button></p>{% endif %}
+{% if listado %}<p><button>Borrar los seleccionados</button></p>{% endif %}
 </form>
 {% include "_paginacion.html" %}
 <script src="{% static 'seleccion.js' %}" defer></script>
