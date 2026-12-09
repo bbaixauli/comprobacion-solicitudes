@@ -129,6 +129,16 @@ def test_subir_procesar_y_ver_texto(pagina, tmp_path, datos):
     pagina.wait_for_selector("text=Se volverá a procesar")
 
 
+# Sin esto, el aviso de la copia anterior haría creer que ya ha terminado la nueva.
+LIMPIAR_AVISO = "document.getElementById('copiado').textContent = ''"
+LEER_HTML = """async () => {
+    for (const item of await navigator.clipboard.read()) {
+        if (item.types.includes("text/html")) return await (await item.getType("text/html")).text();
+    }
+    return "";
+}"""
+
+
 def test_subir_revisar_y_corregir(pagina, tmp_path, datos):
     """Caso completo con LLM simulado: subir, ver qué falta, corregir y comprobar."""
     from procrastinate.contrib.django import app
@@ -231,7 +241,11 @@ def test_subir_revisar_y_corregir(pagina, tmp_path, datos):
     for con_permiso in (True, False):
         pagina.evaluate("navigator.clipboard.writeText('')")
         if not con_permiso:  # como en una página sin HTTPS
-            pagina.evaluate("() => { navigator.clipboard.writeText = () => Promise.reject(); }")
+            pagina.evaluate(
+                "() => { navigator.clipboard.write = navigator.clipboard.writeText = "
+                "() => Promise.reject(); }"
+            )
+        pagina.evaluate(LIMPIAR_AVISO)
         pagina.click("text=Copiar informe")
         pagina.wait_for_selector("#copiado:text-is('Copiado')")
         copiado = pagina.evaluate("navigator.clipboard.readText()").replace("\r\n", "\n")
@@ -239,6 +253,19 @@ def test_subir_revisar_y_corregir(pagina, tmp_path, datos):
         assert "padrón".casefold() in copiado.casefold()
         assert "b.pdf (indicado en la revisión)" in copiado
         assert copiado.endswith("\n\nInforme editado")
+        # Para Word: títulos y tabla de verdad, con el texto editado como párrafo.
+        html = pagina.evaluate(LEER_HTML)
+        assert "<h1>Informe 1 de 2026-001234-000001</h1>" in html
+        assert '<thead><tr><th scope="col">Documento</th>' in html
+        assert "b.pdf (indicado en la revisión)" in html
+        assert "<h2>Informe</h2><p>Informe editado</p>" in html.replace("\n", "")
+    # Lo escrito no se interpreta como HTML; las líneas en blanco separan párrafos.
+    pagina.fill("#id_texto", "<b>uno</b>\ndos\n\ntres")
+    pagina.evaluate(LIMPIAR_AVISO)
+    pagina.click("text=Copiar informe")
+    pagina.wait_for_selector("#copiado:text-is('Copiado')")
+    html = pagina.evaluate(LEER_HTML)
+    assert "<p>&lt;b&gt;uno&lt;/b&gt;<br>dos</p><p>tres</p>" in html
     servidor.http.shutdown()
     servidor.http.server_close()
 

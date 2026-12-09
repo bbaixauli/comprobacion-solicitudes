@@ -357,7 +357,10 @@ def test_tabla_marca_lo_que_falta(redactor, solicitud, gestor):
     i = generar(gestor)
     assert "Padrón municipal | Sí          | FALTA" in informes.tabla_texto(i.datos)
     r = pagina(gestor, i)
-    assert r.count(">Falta</strong>") == 1 and "Documentos sin tipo" not in r
+    # Una vez en pantalla y otra en la versión para copiar.
+    visible, _, copia = r.partition('<template id="informe-copia">')
+    assert visible.count(">Falta</strong>") == 1 and copia.count("<strong>Falta</strong>") == 1
+    assert "Documentos sin tipo" not in r
 
 
 def test_la_tabla_no_cambia(redactor, solicitud, gestor, crear_usuario):

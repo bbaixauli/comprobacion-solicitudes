@@ -30,6 +30,8 @@ Abre un documento. A la izquierda está la página y a la derecha, sus datos; ca
 - **Datos que no figuran en la información utilizada**: pueden ser inventados o un cálculo del modelo. La ausencia de avisos no garantiza que el texto sea correcto.
 - **Los datos han cambiado**: genera otro.
 
+**Copiar informe** copia la tabla de documentación y el texto. Al pegarlo en Word o en otro procesador de textos llega con títulos, una tabla con su fila de cabecera y los párrafos del texto, tal como está en pantalla aunque no se haya guardado. Donde solo se admite texto llega con la tabla dibujada con caracteres.
+
 ## Perfil de administración
 Las pantallas de administración están agrupadas en **Administración**, en la barra de navegación.
 
@@ -49,9 +51,10 @@ Colores, tipografía, logo, icono de la pestaña y textos de la cabecera, el pie
 
 ### Configuración en Excel
 Los tipos de documento, sus campos, los tipos de expediente y sus documentos esperados se pueden descargar y cargar en un libro de Excel con una hoja para cada tabla. En los listados de Expedientes y Documentos:
-- **Exportar esta tabla** o **toda la configuración**. Sirve también para copiarla de una instalación a otra.
-- **Plantilla vacía**: el libro con sus columnas y una hoja de instrucciones, para preparar la configuración.
-- **Importar**: añade lo nuevo y actualiza lo que ya existe.
+- **Exportar esta tabla** o **toda la configuración**. Sirve también para copiarla de una instalación a otra. Es un XLSX, que también abre LibreOffice.
+- **Descargar plantilla vacía**: el libro con sus columnas y una hoja de instrucciones, para preparar la configuración.
+- El libro tiene título e idioma, y cada hoja es una tabla de Excel con su fila de cabecera, que se repite al imprimir. Los lectores de pantalla anuncian la columna de cada celda. Al escribir debajo de la tabla, Excel la amplía sola.
+- **Importar desde Excel**: añade lo nuevo y actualiza lo que ya existe.
   - **No borra nada**: lo que no está en el fichero se queda como está. Para quitar algo, hazlo desde la aplicación.
   - Un elemento se reconoce por el nombre del documento (sin distinguir mayúsculas), el documento y la clave del campo, el código del expediente, o el expediente y el documento esperado. Para renombrar un tipo de documento, hazlo desde la aplicación.
   - Una celda vacía deja el valor que tenía, o el de por defecto si el elemento es nuevo.
