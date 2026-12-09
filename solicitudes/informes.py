@@ -10,6 +10,7 @@ from django.utils import timezone
 from config import formato
 from configuracion import plantilla
 
+from . import firmas
 from .contraste import sin_respaldo
 from .models import Informe, Solicitud
 from .revision import revisar
@@ -58,6 +59,9 @@ def instantanea(envio):
         # Solo cuando lo es: así no cambia la instantánea de los informes ya generados.
         if d.sin_analizar:
             resultado["sin_analizar"] = True
+        # Igual: solo los PDF con las firmas ya comprobadas.
+        if d.fichero.firmas is not None:
+            resultado["firmas"] = d.fichero.firmas
         return resultado
 
     return {
@@ -107,6 +111,27 @@ def _texto_documento(d):
         # Con el formato que lee el gestor, para que el informe lo use igual.
         valor = formato.dato(x["valor"], x.get("tipo_dato", ""))
         lineas.append(f"    - {x['etiqueta']}: {_linea(valor) or 'no consta'}{nota}")
+    return lineas + _lineas_firmas(d)
+
+
+def _lineas_firmas(d):
+    """Lo que comprueba el código sobre las firmas, y si el NIF coincide con los del documento."""
+    if "firmas" not in d:
+        return []
+    if not d["firmas"]:
+        return ["    - Firma electrónica: no tiene; si está firmado, la firma es escaneada"]
+    nifs = {x["valor"]: x["etiqueta"] for x in d["datos"] if x.get("tipo_dato") == "nif"}
+    lineas = []
+    for f in d["firmas"]:
+        texto = firmas.en_una_linea(f)
+        if f.get("nif") and nifs:
+            etiqueta = nifs.get(f["nif"])
+            texto += (
+                f"; el NIF coincide con «{_linea(etiqueta)}»"
+                if etiqueta
+                else "; el NIF no coincide con ningún NIF extraído del documento"
+            )
+        lineas.append(f"    - Firma electrónica: {_linea(texto)}")
     return lineas
 
 

@@ -68,7 +68,7 @@ def procesar_fichero(fichero_id):
     except Exception:
         log.exception("Error al procesar el fichero %s", fichero_id)
         fichero.estado, fichero.error = E.ERROR, "Error interno al procesar el fichero"
-    fichero.save(update_fields=["estado", "error", "num_paginas"])
+    fichero.save(update_fields=["estado", "error", "num_paginas", "firmas", "firmas_error"])
     # También si ha fallado alguna página: se analiza lo que se ha podido leer.
     for documento in fichero.documentos.filter(estado=Documento.Estado.PENDIENTE):
         encolar(analizar_documento, fichero.envio, documento_id=documento.pk)
@@ -81,6 +81,7 @@ def _leer(fichero):
             raise ocr.ErrorLectura("El fichero guardado no coincide con el original")
     ruta = fichero.archivo.path
     fichero.num_paginas = ocr.numero_paginas(ruta)
+    comprobar_firmas(fichero)
     maximo = LimitesSubida.actual().max_paginas
     if fichero.num_paginas > maximo:
         raise ocr.ErrorLectura(f"El fichero tiene más de {maximo} páginas")
@@ -107,6 +108,17 @@ def _leer(fichero):
         preparar_analisis(documento)
     if fallidas:
         raise ocr.ErrorLectura(f"No se han podido leer las páginas: {', '.join(fallidas)}")
+
+
+def comprobar_firmas(fichero):
+    """Firmas electrónicas del PDF. Si no se pueden comprobar, el fichero se procesa igual."""
+    if fichero.formato != "pdf":
+        fichero.firmas, fichero.firmas_error = None, ""
+        return
+    try:
+        fichero.firmas, fichero.firmas_error = ocr.firmas(fichero.archivo.path), ""
+    except ocr.ErrorLectura as e:
+        fichero.firmas, fichero.firmas_error = None, str(e)
 
 
 def preparar_analisis(documento):

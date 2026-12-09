@@ -39,6 +39,16 @@
     {% elif candidatos %}<p><label>Documento que lo reemplaza <select name="por">{% for c in candidatos %}<option value="{{ c.pk }}">{{ c }} (aportación {{ c.fichero.envio.version }})</option>{% endfor %}</select></label> <button>Marcar como reemplazado</button></p>
     {% else %}<p>No hay otros documentos.</p>{% endif %}
   </form></details>
+  {% if documento.fichero.formato == "pdf" %}
+  <h2>Firma electrónica</h2>
+  {% if documento.fichero.firmas_error %}<p class="aviso">No se ha podido comprobar: {{ documento.fichero.firmas_error }}</p>
+  {% elif documento.fichero.firmas is None %}<p>Todavía no se ha comprobado.</p>
+  {% elif not firmas %}<p>No tiene firma electrónica. Si está firmado, la firma es escaneada.</p>
+  {% else %}<ul class="firmas">{% for f in firmas %}<li><strong>{{ f.titulo }}</strong>{% if f.datos %}: {{ f.datos|join:"; " }}{% endif %}.
+    {% for a in f.avisos %}<p class="aviso warning"><strong>Atención:</strong> {{ a }}.</p>{% endfor %}</li>{% endfor %}</ul>
+  <p><small>Se comprueba que la firma está íntegra y quién la hizo, no si el certificado es de un prestador de confianza ni si estaba revocado.{% if documento.pagina_inicio %} Las firmas son del fichero completo.{% endif %}</small></p>
+  {% endif %}
+  {% endif %}
   <h2>Datos</h2>
   {% if datos %}
   <form method="post" action="{% url 'corregir_campos' documento.pk %}">{% csrf_token %}

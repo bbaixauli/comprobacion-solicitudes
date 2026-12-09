@@ -15,7 +15,7 @@ from config.listados import Columna, Listado
 from configuracion.models import LimitesSubida
 from operacion.conservacion import vence
 
-from . import formatos, informes, ocr, separacion
+from . import firmas, formatos, informes, ocr, separacion
 from .forms import AportarForm, FiltroForm, InformeForm, SubidaForm, TipoForm
 from .ingesta import ErrorIngesta, aportar, ingestar_zip, numero_expediente
 from .models import Documento, Fichero, Informe, Solicitud
@@ -337,6 +337,7 @@ def documento(request, pk):
             "paginas": range(primera, ultima + 1),
             "version": d.analisis or "",
             "candidatos": candidatos(d),
+            "firmas": [firmas.describir(f) for f in d.fichero.firmas or []],
         },
     )
 
