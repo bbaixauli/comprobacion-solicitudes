@@ -6,7 +6,7 @@
 <div class="tabla" tabindex="0" role="region" aria-label="Certificados que presenta el servidor"><table>
   <caption class="oculto">Certificados que presenta el servidor</caption>
   <thead><tr><th scope="col">Sujeto</th><th scope="col">Emisor</th><th scope="col">Nombres</th><th scope="col">Validez</th><th scope="col">Huella SHA-256</th></tr></thead>
-  <tbody>{% for c in diagnostico.certificados %}<tr><td>{{ c.sujeto }}</td><td>{{ c.emisor }}</td><td>{{ c.nombres|join:", " }}</td><td>{{ c.desde|date:"d/m/Y" }} – {{ c.hasta|date:"d/m/Y" }}</td><td><code>{{ c.huella }}</code></td></tr>{% endfor %}</tbody>
+  <tbody>{% for c in diagnostico.certificados %}<tr><td>{{ c.sujeto }}</td><td>{{ c.emisor }}</td><td>{{ c.nombres|join:", " }}</td><td>{{ c.desde|fecha }} – {{ c.hasta|fecha }}</td><td><code>{{ c.huella }}</code></td></tr>{% endfor %}</tbody>
 </table></div>{% endif %}
 <p><small>No se han enviado claves ni datos. Estos valores aún no se han guardado.</small></p>
 </section>{% endif %}

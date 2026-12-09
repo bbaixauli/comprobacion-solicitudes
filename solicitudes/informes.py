@@ -1,11 +1,13 @@
 """Informe en texto a partir de lo revisado. Los datos los reúne el código."""
 
+import copy
 import secrets
 
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
 
+from config import formato
 from configuracion import plantilla
 
 from .contraste import sin_respaldo
@@ -45,6 +47,7 @@ def instantanea(envio):
                 {
                     "etiqueta": x.etiqueta,
                     "valor": x.valor,
+                    "tipo_dato": x.tipo,
                     "corregido": x.correccion is not None,
                     "problema": x.problema,
                     "automatico": x.automatico,
@@ -95,7 +98,9 @@ def _texto_documento(d):
         if x["problema"]:
             notas.append(f"AVISO: {x['problema']}")
         nota = f" [{'; '.join(notas)}]" if notas else ""
-        lineas.append(f"    - {x['etiqueta']}: {_linea(x['valor']) or 'no consta'}{nota}")
+        # Con el formato que lee el gestor, para que el informe lo use igual.
+        valor = formato.dato(x["valor"], x.get("tipo_dato", ""))
+        lineas.append(f"    - {x['etiqueta']}: {_linea(valor) or 'no consta'}{nota}")
     return lineas
 
 
@@ -121,7 +126,7 @@ def variables(datos, marca):
     v = {
         "expediente": datos["expediente"],
         "tipo_expediente": datos["tipo_expediente"],
-        "fecha": timezone.localdate().strftime("%d/%m/%Y"),
+        "fecha": formato.fecha(timezone.localdate()),
         "documentos": marcar(documentos or ["Sin documentos esperados configurados."]),
         "faltan": "\n".join(faltan) or "Ninguno.",
         "no_reconocidos": marcar(otros or ["Ninguno."]),
@@ -172,7 +177,17 @@ def preparar(solicitud, usuario):
 
 def desactualizado(informe):
     """Si lo revisado ha cambiado desde que se generó, también por un envío posterior."""
-    return informe.datos != instantanea(informe.solicitud.envio_actual)
+    return _comparable(informe.datos) != _comparable(instantanea(informe.solicitud.envio_actual))
+
+
+def _comparable(datos):
+    """Sin lo que solo sirve para dar formato: los informes anteriores no lo guardaban."""
+    datos = copy.deepcopy(datos)
+    for documentos in [e["documentos"] for e in datos["esperados"]] + [datos["no_reconocidos"]]:
+        for d in documentos:
+            for x in d["datos"]:
+                x.pop("tipo_dato", None)
+    return datos
 
 
 def origen(documento, datos):

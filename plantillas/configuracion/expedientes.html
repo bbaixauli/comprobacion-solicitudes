@@ -13,7 +13,7 @@
   {% for t in listado %}<tr>
     <td><input type="checkbox" name="id" value="{{ t.pk }}" aria-label="Seleccionar {{ t }}"></td>
     <td>{{ t.codigo }}</td><td><a href="{% url 'expediente' t.pk %}">{{ t.nombre }}</a></td>
-    <td class="num">{{ t.num_documentos }}</td><td>{{ t.prompt_informe|yesno:"Sí,Sin definir" }}</td>
+    <td class="num">{{ t.num_documentos|numero }}</td><td>{{ t.prompt_informe|yesno:"Sí,Sin definir" }}</td>
     <td>{{ t.activo|yesno:"Activo,Inactivo" }}</td>
     <td><a href="{% url 'expediente_clonar' t.pk %}">Clonar</a> · <a href="{% url 'expediente_borrar' t.pk %}">Borrar</a></td>
   </tr>{% empty %}<tr><td colspan="7">Todavía no hay tipos de expediente.</td></tr>{% endfor %}

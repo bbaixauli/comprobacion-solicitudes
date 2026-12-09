@@ -13,7 +13,7 @@
   <thead><tr>{% include "_cabecera.html" %}</tr></thead>
   <tbody>
   {% for e in listado %}<tr>
-    <td>{{ e.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ e.nombre|default:"(aplicación o desconocido)" }}</td><td>{{ e.ip|default_if_none:"" }}</td>
+    <td>{{ e.fecha|fecha_hora:"segundos" }}</td><td>{{ e.nombre|default:"(aplicación o desconocido)" }}</td><td>{{ e.ip|default_if_none:"" }}</td>
     <td>{{ e.accion }}</td><td>{{ e.expediente }}</td><td>{{ e.objeto }}</td><td>{{ e.detalle }}</td>
   </tr>{% empty %}<tr><td colspan="7">No hay eventos.</td></tr>{% endfor %}
   </tbody>

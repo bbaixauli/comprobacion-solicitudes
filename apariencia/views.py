@@ -6,6 +6,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
+from config import formato
 from cuentas.permisos import solo_admin
 
 from . import imagenes
@@ -55,7 +56,9 @@ def configurar(request):
             log.info("Apariencia guardada por el usuario %s", request.user.pk)
             messages.success(request, "Apariencia guardada")
             if malos := contrastes_insuficientes(guardada):
-                lista = "; ".join(f"{r.descripcion} ({r.valor:.2f}:1)" for r in malos)
+                lista = "; ".join(
+                    f"{r.descripcion} ({formato.numero(r.valor, 2)}:1)" for r in malos
+                )
                 messages.warning(
                     request,
                     f"Se ha guardado, pero {len(malos)} combinaci"

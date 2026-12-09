@@ -4,7 +4,7 @@
 {% block contenido %}
 <p><a href="{% url 'detalle' informe.solicitud.numero %}">← {{ informe.solicitud.numero }}</a></p>
 <h1>{{ informe }}</h1>
-<p>{{ informe.get_estado_display }} · solicitado por {{ informe.usuario }} el {{ informe.creado|date:"d/m/Y H:i" }} con la aportación {{ informe.envio.version }} y las anteriores vigentes{% if informe.modelo %} · modelo {{ informe.modelo }}{% endif %}</p>
+<p>{{ informe.get_estado_display }} · solicitado por {{ informe.usuario }} el {{ informe.creado|fecha_hora }} con la aportación {{ informe.envio.version }} y las anteriores vigentes{% if informe.modelo %} · modelo {{ informe.modelo }}{% endif %}</p>
 {% if otros|length > 1 %}<p>Versiones: {% for o in otros %}<a href="{% url 'informe' o.pk %}">{{ o.version }}</a> {% endfor %}</p>{% endif %}
 {% if informe.error %}<p class="aviso error">{{ informe.error }}</p>{% endif %}
 {% if desactualizado %}<p class="aviso">Los datos de la solicitud han cambiado desde este informe. Puedes generar otro.</p>{% endif %}
@@ -31,7 +31,7 @@
   <button class="boton">Guardar cambios</button>
   <button type="button" data-copiar="tabla-texto id_texto">Copiar informe</button> <span id="copiado" role="status"></span>
 </form>
-{% if informe.editado_por %}<p>Editado por {{ informe.editado_por }} el {{ informe.editado|date:"d/m/Y H:i" }}.</p>
+{% if informe.editado_por %}<p>Editado por {{ informe.editado_por }} el {{ informe.editado|fecha_hora }}.</p>
 <details><summary>Texto generado originalmente</summary><pre>{{ informe.texto_generado }}</pre></details>{% endif %}
 {% endif %}
 <details><summary>Instrucciones y datos utilizados</summary><pre>{{ informe.mensaje }}</pre></details>

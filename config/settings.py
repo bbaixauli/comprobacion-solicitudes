@@ -74,7 +74,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "config.contexto.aplicacion",
-            ]
+            ],
+            "builtins": ["config.filtros"],
         },
     }
 ]
@@ -126,6 +127,7 @@ X_FRAME_OPTIONS = "DENY"
 
 LANGUAGE_CODE = "es"
 TIME_ZONE = "Europe/Madrid"
+FORMAT_MODULE_PATH = ["config.formatos"]
 USE_TZ = True
 
 STATIC_URL = "static/"

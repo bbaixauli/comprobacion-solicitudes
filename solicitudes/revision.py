@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 from django.db import transaction
 from django.utils import timezone
 
+from config import formato
+
 from .models import CorreccionValor, Documento, Fichero, Solicitud
 from .validadores import VALIDADORES, ValorInvalido
 from .valoracion import AUTOMATICOS, RESPUESTA, RESUMEN
@@ -25,6 +27,11 @@ class Dato:
         if self.correccion:
             return self.correccion.valor
         return self.extraido.valor if self.extraido else ""
+
+    @property
+    def mostrar(self):
+        """El valor con el formato que lee una persona: 19/11/2026, 1.250,00 €."""
+        return formato.dato(self.valor, self.tipo)
 
     @property
     def problema(self):

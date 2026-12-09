@@ -109,7 +109,7 @@ def test_contraste_insuficiente_avisa_pero_guarda(admin):
     html = r.content.decode()
     assert Apariencia.actual().color_marca == "#ffcc00"  # se normaliza a minúsculas
     assert "Se ha guardado, pero 2 combinaciones no alcanzan el contraste" in html
-    assert "Cabecera y botón principal (blanco sobre marca) (1.51:1)" in html
+    assert "Cabecera y botón principal (blanco sobre marca) (1,51:1)" in html
     assert 'role="status"><strong>Atención:</strong>' in html
     assert '<strong class="errorlist">Insuficiente</strong>' in html
 

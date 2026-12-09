@@ -1,4 +1,4 @@
-<div><a href="{% url 'revisar' d.pk %}">{{ d }}</a>{% if revision.envios|length > 1 %} <small>aportación {{ d.fichero.envio.version }}, {{ d.fichero.envio.recibido|date:"d/m/Y" }}</small>{% endif %}
+<div><a href="{% url 'revisar' d.pk %}">{{ d }}</a>{% if revision.envios|length > 1 %} <small>aportación {{ d.fichero.envio.version }}, {{ d.fichero.envio.recibido|fecha }}</small>{% endif %}
   {% if d.tipo_corregido %}<small>(tipo confirmado)</small>{% elif d.confianza == "baja" or d.confianza == "media" %}<small>(confianza {{ d.get_confianza_display|lower }})</small>{% endif %}
   {% if d.en_curso %}<small>{{ d.get_estado_display }}</small>{% endif %}
   {% if d.error %}<br><span class="errorlist">{{ d.error }}</span>{% endif %}

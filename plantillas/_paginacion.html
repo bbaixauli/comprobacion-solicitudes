@@ -1,5 +1,5 @@
 {% if listado.total %}<div class="paginacion">
-  <p>Mostrando {{ listado.desde }}–{{ listado.hasta }} de {{ listado.total }}</p>
+  <p>Mostrando {{ listado.desde|numero }}–{{ listado.hasta|numero }} de {{ listado.total|numero }}</p>
   {% if listado.pagina.paginator.num_pages > 1 %}<nav aria-label="Paginación"><ul>
     {% if listado.anterior %}<li><a href="{{ listado.anterior }}">← Anterior<span class="oculto"> página</span></a></li>{% endif %}
     {% for numero, url in listado.paginas %}<li>{% if numero is None %}<span aria-hidden="true">…</span>{% elif numero == listado.pagina.number %}<a href="{{ url }}" aria-current="page"><span class="oculto">Página </span>{{ numero }}</a>{% else %}<a href="{{ url }}"><span class="oculto">Página </span>{{ numero }}</a>{% endif %}</li>{% endfor %}

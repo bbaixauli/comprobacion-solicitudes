@@ -20,7 +20,7 @@
   <h2>Tipo</h2>
   <p>Estado: {{ documento.get_estado_display }}{% if documento.error %} · <span class="errorlist">{{ documento.error }}</span>{% endif %}</p>
   <p>Detectado: <strong>{{ documento.tipo_nombre|default:"No reconocido" }}</strong>{% if documento.confianza %} · confianza {{ documento.get_confianza_display|lower }}{% endif %}{% if documento.motivo %} · {{ documento.motivo }}{% endif %}</p>
-  {% if documento.tipo_corregido %}<p>Confirmado como <strong>{{ documento.tipo_manual_nombre|default:"ninguno de los esperados" }}</strong> por {{ documento.corregido_por }} el {{ documento.corregido|date:"d/m/Y H:i" }}.</p>{% endif %}
+  {% if documento.tipo_corregido %}<p>Confirmado como <strong>{{ documento.tipo_manual_nombre|default:"ninguno de los esperados" }}</strong> por {{ documento.corregido_por }} el {{ documento.corregido|fecha_hora }}.</p>{% endif %}
   {% if documento.imagenes %}<p><small>Analizado también con la imagen de {{ documento.imagenes }} página{{ documento.imagenes|pluralize }}.</small></p>{% endif %}
   {% if documento.aviso %}<p class="aviso">{{ documento.aviso }}.</p>{% endif %}
   {% if documento.varios_documentos %}<p class="aviso">Puede contener varios documentos. Solo se ha analizado como uno. <a href="{% url 'separar' documento.fichero.pk %}">Separarlo</a></p>{% endif %}
@@ -32,7 +32,7 @@
   </form>
   <details{% if documento.reemplazado_por %} open{% endif %}><summary>Reemplazado por otro documento</summary>
   <form method="post" action="{% url 'reemplazar' documento.pk %}">{% csrf_token %}
-    {% if documento.reemplazado_por %}<p>Reemplazado por <a href="{% url 'revisar' documento.reemplazado_por.pk %}">{{ documento.reemplazado_por }}</a>, según {{ documento.reemplazado_usuario }} el {{ documento.reemplazado|date:"d/m/Y H:i" }}. <button name="deshacer">Deshacer</button></p>
+    {% if documento.reemplazado_por %}<p>Reemplazado por <a href="{% url 'revisar' documento.reemplazado_por.pk %}">{{ documento.reemplazado_por }}</a>, según {{ documento.reemplazado_usuario }} el {{ documento.reemplazado|fecha_hora }}. <button name="deshacer">Deshacer</button></p>
     {% elif candidatos %}<p><label>Documento que lo reemplaza <select name="por">{% for c in candidatos %}<option value="{{ c.pk }}">{{ c }} (aportación {{ c.fichero.envio.version }})</option>{% endfor %}</select></label> <button>Marcar como reemplazado</button></p>
     {% else %}<p>No hay otros documentos.</p>{% endif %}
   </form></details>
@@ -43,12 +43,12 @@
     {% for x in datos %}
     <div class="campo">
       <label for="campo-{{ x.clave }}">{{ x.etiqueta }}</label>
-      <input type="hidden" name="mostrado-{{ x.clave }}" value="{{ x.valor }}">
+      <input type="hidden" name="mostrado-{{ x.clave }}" value="{{ x.mostrar }}">
       {% if x.largo %}<textarea id="campo-{{ x.clave }}" name="campo-{{ x.clave }}" maxlength="2000" rows="6">{{ x.valor }}</textarea>
       {% if x.automatico and x.valor %}<p><small>Redactado automáticamente. Revísalo.</small></p>{% endif %}
-      {% else %}<input id="campo-{{ x.clave }}" name="campo-{{ x.clave }}" value="{{ x.valor }}" maxlength="2000" autocomplete="off">{% endif %}
+      {% else %}<input id="campo-{{ x.clave }}" name="campo-{{ x.clave }}" value="{{ x.mostrar }}" maxlength="2000" autocomplete="off">{% endif %}
       {% if x.problema %}<p class="errorlist">{{ x.problema }}</p>{% endif %}
-      {% if x.correccion %}<p><small>Corregido por {{ x.correccion.usuario }} el {{ x.correccion.fecha|date:"d/m/Y H:i" }}. Extraído: {{ x.extraido.valor|default:"nada" }}.</small>
+      {% if x.correccion %}<p><small>Corregido por {{ x.correccion.usuario }} el {{ x.correccion.fecha|fecha_hora }}. Extraído: {{ x.extraido.valor|dato:x.tipo|default:"nada" }}.</small>
         <label class="opcion"><input type="checkbox" name="deshacer-{{ x.clave }}"> Deshacer corrección</label></p>{% endif %}
       {% if x.extraido.cita %}<p><small>«{{ x.extraido.cita|linebreaksbr }}»{% if x.extraido.pagina %} <a href="#visor" data-pagina="{{ x.extraido.pagina }}">página {{ x.extraido.pagina }}</a>{% endif %}</small></p>{% endif %}
     </div>

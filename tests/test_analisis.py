@@ -593,7 +593,8 @@ def evaluar(*args):
 def test_evaluar(config, servidor, dni, carpeta):
     responder(servidor, clasificacion(f"d{dni.pk}"), {"nif": CITA_NIF, "caducidad": NADA})
     r = evaluar(carpeta)
-    assert "Tipos: 1 de 2 (50.0 %)" in r and "Campos: 2 de 2 (100.0 %)" in r
+    assert "Tipos: 1 de 2 (50,0\N{NO-BREAK SPACE}%)" in r
+    assert "Campos: 2 de 2 (100,0\N{NO-BREAK SPACE}%)" in r
     assert "(otro): 0 de 1" in r and "sin respaldo en el documento: 0" in r
     assert not Solicitud.objects.exists()
 

@@ -13,7 +13,7 @@
   {% for t in listado %}<tr>
     <td><input type="checkbox" name="id" value="{{ t.pk }}" aria-label="Seleccionar {{ t }}"></td>
     <td><a href="{% url 'documento' t.pk %}">{{ t.nombre }}</a></td>
-    <td class="num">{{ t.num_campos }}</td><td class="num">{{ t.num_usos }}</td>
+    <td class="num">{{ t.num_campos|numero }}</td><td class="num">{{ t.num_usos|numero }}</td>
     <td><a href="{% url 'documento_borrar' t.pk %}">Borrar</a></td>
   </tr>{% empty %}<tr><td colspan="5">Todavía no hay tipos de documento.</td></tr>{% endfor %}
   </tbody>

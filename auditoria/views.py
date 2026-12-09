@@ -12,8 +12,9 @@ class FiltroForm(forms.Form):
     usuario = forms.CharField(required=False)
     expediente = forms.CharField(required=False)
     accion = forms.CharField(label="Acción", required=False)
-    desde = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
-    hasta = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    # Un campo de tipo date solo admite el formato ISO, sea cual sea el idioma.
+    desde = forms.DateField(required=False, widget=forms.DateInput({"type": "date"}, "%Y-%m-%d"))
+    hasta = forms.DateField(required=False, widget=forms.DateInput({"type": "date"}, "%Y-%m-%d"))
 
 
 COLUMNAS = [

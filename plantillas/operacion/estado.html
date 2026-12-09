@@ -5,10 +5,10 @@
 <h1>Estado</h1>
 <h2>Procesos</h2>
 {% if not workers %}<p class="aviso error">No hay ningún proceso atendiendo las tareas.</p>{% endif %}
-<ul>{% for w in workers %}<li>Proceso {{ w.pk }}: última señal {{ w.last_heartbeat|date:"d/m/Y H:i:s" }}{% if w.last_heartbeat < limite_latido %} <strong class="errorlist">sin responder</strong>{% endif %}</li>{% endfor %}</ul>
+<ul>{% for w in workers %}<li>Proceso {{ w.pk }}: última señal {{ w.last_heartbeat|fecha_hora:"segundos" }}{% if w.last_heartbeat < limite_latido %} <strong class="errorlist">sin responder</strong>{% endif %}</li>{% endfor %}</ul>
 {% if interrumpidas %}<p class="aviso error">Tareas interrumpidas: {{ interrumpidas }}. Se recuperan solas en unos minutos.</p>{% endif %}
 <form method="post" action="{% url 'recuperar' %}">{% csrf_token %}<button>Recuperar ahora</button></form>
-{% if caducan %}<p class="aviso">Tokens de la API que caducan en 30 días: {% for t in caducan %}{{ t.nombre }} ({{ t.caduca|date:"d/m/Y" }}){% if not forloop.last %}, {% endif %}{% endfor %}. <a href="{% url 'tokens' %}">Renovarlos</a></p>{% endif %}
+{% if caducan %}<p class="aviso">Tokens de la API que caducan en 30 días: {% for t in caducan %}{{ t.nombre }} ({{ t.caduca|fecha }}){% if not forloop.last %}, {% endif %}{% endfor %}. <a href="{% url 'tokens' %}">Renovarlos</a></p>{% endif %}
 <h2>Cola</h2>
 <div class="tabla" tabindex="0" role="region" aria-label="Cola de tareas"><table>
   <caption class="oculto">Cola de tareas</caption>
@@ -16,9 +16,9 @@
   <tbody>{% for c in colas %}<tr><td>{{ c.queue_name }}</td><td class="num">{{ c.espera }}</td><td class="num">{{ c.marcha }}</td></tr>{% empty %}<tr><td colspan="3">Sin tareas.</td></tr>{% endfor %}</tbody>
 </table></div>
 <h2>LLM, últimas 24 horas</h2>
-<p>Llamadas: {{ llm.total }} · con error: {{ llm.errores }} · tokens de entrada: {{ llm.entrada|default_if_none:0 }} · de salida: {{ llm.salida|default_if_none:0 }}{% if llm.media %} · duración media: {{ llm.media|floatformat:0 }} ms{% endif %}</p>
+<p>Llamadas: {{ llm.total|numero }} · con error: {{ llm.errores|numero }} · tokens de entrada: {{ llm.entrada|default_if_none:0|numero }} · de salida: {{ llm.salida|default_if_none:0|numero }}{% if llm.media %} · duración media: {{ llm.media|numero:0 }} ms{% endif %}</p>
 <h2>Almacenamiento</h2>
-<p>{% if disco %}Ocupado: {{ disco.porcentaje }} % · libre: {{ disco.libre|filesizeformat }}{% if disco.porcentaje >= 90 %} <strong class="errorlist">queda poco espacio</strong>{% endif %}{% else %}No se puede consultar.{% endif %}</p>
+<p>{% if disco %}Ocupado: {{ disco.porcentaje|porcentaje }} · libre: {{ disco.libre|filesizeformat }}{% if disco.porcentaje >= 90 %} <strong class="errorlist">queda poco espacio</strong>{% endif %}{% else %}No se puede consultar.{% endif %}</p>
 <p>Solicitudes que vencen en 30 días: <a href="{% url 'conservacion' %}">{{ vencen }}</a></p>
 <h2>Errores</h2>
 <div class="tabla" tabindex="0" role="region" aria-label="Errores"><table>

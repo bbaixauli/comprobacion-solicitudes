@@ -8,5 +8,5 @@
 </form>
 <p>El borrado es diario y definitivo. Las copias de seguridad tienen su propio plazo.</p>
 <h2>Vencen en los próximos 30 días</h2>
-<ul>{% for s in vencen %}<li><a href="{% url 'detalle' s.numero %}">{{ s.numero }}</a> · última aportación {{ s.ultima|date:"d/m/Y" }}</li>{% empty %}<li>Ninguna.</li>{% endfor %}</ul>
+<ul>{% for s in vencen %}<li><a href="{% url 'detalle' s.numero %}">{{ s.numero }}</a> · última aportación {{ s.ultima|fecha }}</li>{% empty %}<li>Ninguna.</li>{% endfor %}</ul>
 {% endblock %}

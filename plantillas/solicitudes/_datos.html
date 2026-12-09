@@ -1,3 +1,3 @@
 <dl class="datos">{% for x in d.datos %}
-  <dt>{{ x.etiqueta }}</dt><dd>{{ x.valor|default:"—" }}{% if x.automatico and x.valor %} <small>(automático)</small>{% endif %}{% if x.correccion %} <small>(corregido)</small>{% endif %}{% if x.problema %} <span class="errorlist">{{ x.problema }}</span>{% endif %}</dd>
+  <dt>{{ x.etiqueta }}</dt><dd>{{ x.mostrar|default:"—" }}{% if x.automatico and x.valor %} <small>(automático)</small>{% endif %}{% if x.correccion %} <small>(corregido)</small>{% endif %}{% if x.problema %} <span class="errorlist">{{ x.problema }}</span>{% endif %}</dd>
 {% endfor %}</dl>

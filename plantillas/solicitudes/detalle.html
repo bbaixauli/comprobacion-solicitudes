@@ -4,7 +4,7 @@
 {% block contenido %}
 <p><a href="{% url 'inicio' %}">← Solicitudes</a></p>
 <h1>{{ solicitud.numero }}</h1>
-<p>{{ solicitud.tipo.nombre }} · <strong>{{ solicitud.get_estado_display }}</strong>{% if solicitud.retenida %} · retenida: no se borra{% elif vence %} · se conserva hasta el {{ vence|date:"d/m/Y" }}{% endif %}</p>
+<p>{{ solicitud.tipo.nombre }} · <strong>{{ solicitud.get_estado_display }}</strong>{% if solicitud.retenida %} · retenida: no se borra{% elif vence %} · se conserva hasta el {{ vence|fecha }}{% endif %}</p>
 {% if solicitud.estado == "procesando" %}{% include "_refresco.html" with texto="Se está procesando." segundos=10 %}{% endif %}
 {% if user.es_admin %}<form method="post" action="{% url 'retener' solicitud.numero %}">{% csrf_token %}<input type="hidden" name="retenida" value="{{ solicitud.retenida|yesno:"0,1" }}"><button>{{ solicitud.retenida|yesno:"Dejar de retener,Retener (no borrar)" }}</button></form>{% endif %}
 {% if envio %}
@@ -49,7 +49,7 @@
 {% endif %}
 
 <h2>Informes</h2>
-{% if informes %}<ul>{% for i in informes %}<li><a href="{% url 'informe' i.pk %}">Informe {{ i.version }}</a> · {{ i.get_estado_display }} · {{ i.creado|date:"d/m/Y H:i" }}, por {{ i.usuario }}</li>{% endfor %}</ul>{% endif %}
+{% if informes %}<ul>{% for i in informes %}<li><a href="{% url 'informe' i.pk %}">Informe {{ i.version }}</a> · {{ i.get_estado_display }} · {{ i.creado|fecha_hora }}, por {{ i.usuario }}</li>{% endfor %}</ul>{% endif %}
 {% if solicitud.estado == "revisable" and es_actual %}<form method="post" action="{% url 'generar' solicitud.numero %}">{% csrf_token %}<p><button class="boton">Generar informe</button></p></form>
 {% elif not informes %}<p>Se podrá generar cuando la solicitud sea revisable.</p>{% endif %}
 
@@ -58,7 +58,7 @@
   <caption class="oculto">Aportaciones</caption>
   <thead><tr><th scope="col">N.º</th><th scope="col">Recibida</th><th scope="col">Contenido</th><th scope="col">Por</th><th scope="col">Estado</th></tr></thead>
   <tbody>{% for e in envios %}<tr>
-    <td><a href="?version={{ e.version }}">{{ e.version }}</a></td><td>{{ e.recibido|date:"d/m/Y H:i" }}</td><td>{{ e.nombre_original }}</td><td>{{ e.origen }}</td>
+    <td><a href="?version={{ e.version }}">{{ e.version }}</a></td><td>{{ e.recibido|fecha_hora }}</td><td>{{ e.nombre_original }}</td><td>{{ e.origen }}</td>
     <td>{% if e.error %}<span class="errorlist">{{ e.error }}</span>{% elif e in revision.envios %}{% if e.sustituye %}Vigente, sustituye a las anteriores{% else %}Vigente{% endif %}{% elif e.version > envio.version %}Posterior{% else %}Sustituida{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>

@@ -14,7 +14,7 @@
   <tbody>
   {% for s in listado %}<tr>
     <td><a href="{% url 'detalle' s.numero %}">{{ s.numero }}</a></td><td>{{ s.tipo.nombre }}</td>
-    <td>{{ s.get_estado_display }}</td><td>{{ s.creada|date:"d/m/Y H:i" }}</td>
+    <td>{{ s.get_estado_display }}</td><td>{{ s.creada|fecha_hora }}</td>
   </tr>{% empty %}<tr><td colspan="4">No hay solicitudes.</td></tr>{% endfor %}
   </tbody>
 </table></div>

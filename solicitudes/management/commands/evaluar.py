@@ -11,6 +11,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
+from config import formato
 from configuracion.llm import LLMNoDisponible
 from configuracion.models import ConfigLLM, LimitesSubida, TipoExpediente
 from solicitudes import analisis, ocr, separacion
@@ -115,7 +116,7 @@ class Command(BaseCommand):
         bien = sum(c[0] for c in cuentas.values())
         total = sum(c[1] for c in cuentas.values())
         porcentaje = 100 * bien / total if total else 100.0
-        self.stdout.write(f"{titulo}: {bien} de {total} ({porcentaje:.1f} %)")
+        self.stdout.write(f"{titulo}: {bien} de {total} ({formato.porcentaje(porcentaje, 1)})")
         for nombre, (aciertos, casos) in sorted(cuentas.items()):
             self.stdout.write(f"  {nombre}: {aciertos} de {casos}")
         return porcentaje

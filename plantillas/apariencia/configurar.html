@@ -42,7 +42,7 @@
   <thead><tr><th scope="col">Combinación</th><th scope="col">Colores</th><th scope="col" class="num">Contraste</th><th scope="col" class="num">Mínimo</th><th scope="col">Resultado</th></tr></thead>
   <tbody>{% for r in contrastes %}<tr>
     <td>{{ r.descripcion }}</td><td><code>{{ r.color }}</code> sobre <code>{{ r.fondo }}</code></td>
-    <td class="num">{{ r.valor|floatformat:2 }}:1</td><td class="num">{{ r.minimo|floatformat:1 }}:1</td>
+    <td class="num">{{ r.valor|numero:2 }}:1</td><td class="num">{{ r.minimo|numero:1 }}:1</td>
     <td>{% if r.cumple %}Cumple{% else %}<strong class="errorlist">Insuficiente</strong>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>

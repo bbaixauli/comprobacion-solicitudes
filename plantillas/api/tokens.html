@@ -10,11 +10,11 @@
   <thead><tr>{% include "_cabecera.html" %}</tr></thead>
   <tbody>{% for t in listado %}<tr>
     <td>{{ t.nombre }}</td><td>{{ t.inicio }}…</td>
-    <td>{% if t.revocado %}Revocado el {{ t.revocado|date:"d/m/Y" }}{% elif t.caducado %}Caducado{% else %}Vigente{% endif %}</td>
-    <td>{{ t.caduca|date:"d/m/Y" }}</td><td>{{ t.puede_sustituir|yesno:"Sí,No" }}</td>
+    <td>{% if t.revocado %}Revocado el {{ t.revocado|fecha }}{% elif t.caducado %}Caducado{% else %}Vigente{% endif %}</td>
+    <td>{{ t.caduca|fecha }}</td><td>{{ t.puede_sustituir|yesno:"Sí,No" }}</td>
     <td>{% if t.todos_los_tipos %}Todos{% else %}{% for x in t.tipos.all %}{{ x.codigo }} {% empty %}Ninguno{% endfor %}{% endif %}</td>
     <td>{{ t.redes|default:"Cualquiera"|linebreaksbr }}</td>
-    <td>{% if t.ultimo_uso %}{{ t.ultimo_uso|date:"d/m/Y H:i" }} ({{ t.ultima_ip|default_if_none:"" }}){% else %}Nunca{% endif %}</td>
+    <td>{% if t.ultimo_uso %}{{ t.ultimo_uso|fecha_hora }} ({{ t.ultima_ip|default_if_none:"" }}){% else %}Nunca{% endif %}</td>
     <td>{% if not t.revocado %}<form method="post" action="{% url 'token_revocar' t.pk %}">{% csrf_token %}<button class="peligro">Revocar</button></form>{% endif %}</td>
   </tr>{% empty %}<tr><td colspan="9">No hay tokens.</td></tr>{% endfor %}</tbody>
 </table></div>
