@@ -26,6 +26,7 @@ from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.table import Table, TableStyleInfo
 
 from .forms import TipoDocumentoForm, TipoExpedienteForm
 from .models import CampoDocumento, DocumentoEsperado, TipoDocumento, TipoExpediente
@@ -201,12 +202,14 @@ def exportar(tablas="todo"):
     """Devuelve el libro. Con tablas=None, solo el formato: la plantilla vacía."""
     rellenar = TABLAS[tablas] if tablas else set()
     libro = Workbook()
+    _propiedades(libro)
     instrucciones = libro.active
     instrucciones.title = INSTRUCCIONES
     instrucciones.column_dimensions["A"].width = 100
     for linea in TEXTO_INSTRUCCIONES:
         instrucciones.append([linea or None])
-    instrucciones["A1"].font = Font(bold=True, size=14)
+    # Estilo de título del propio Excel: lo reconocen los lectores de pantalla.
+    instrucciones["A1"].style = "Title"
 
     for nombre, columnas in HOJAS.items():
         hoja = libro.create_sheet(nombre)
@@ -236,22 +239,53 @@ def exportar(tablas="todo"):
                 )
                 validacion.add(rango)
                 hoja.add_data_validation(validacion)
-        if nombre not in rellenar:
-            continue
-        for fila, (elemento, valores) in enumerate(_filas(nombre), 2):
-            for i, (columna, valor) in enumerate(zip(columnas, valores, strict=True), 1):
-                celda = hoja.cell(fila, i)
-                celda.value = _a_celda(columna, valor, elemento)
-                if columna.clase == "codigo":
-                    celda.number_format = "@"
-                if isinstance(celda.value, str):
-                    # Un texto que empieza por «=» se guardaría como fórmula.
-                    celda.data_type = "s"
-                    if "\n" in celda.value:
-                        celda.alignment = Alignment(wrap_text=True, vertical="top")
+        hoja.print_title_rows = "1:1"  # la cabecera se repite en cada página impresa
+        if nombre in rellenar:
+            _rellenar(hoja, nombre, columnas)
+        _tabla(hoja, nombre, len(columnas))
     salida = io.BytesIO()
     libro.save(salida)
     return salida.getvalue()
+
+
+def _propiedades(libro):
+    """Título, asunto e idioma del documento, que anuncian los lectores de pantalla."""
+    from apariencia.models import Apariencia
+
+    apariencia = Apariencia.para_mostrar()
+    libro.properties.title = "Configuración de tipos de expediente y de documento"
+    libro.properties.subject = apariencia.nombre_aplicacion
+    libro.properties.creator = apariencia.organizacion or apariencia.nombre_aplicacion
+    libro.properties.language = "es-ES"
+
+
+def _tabla(hoja, nombre, num_columnas):
+    """Los datos como tabla de Excel: los lectores de pantalla anuncian la cabecera de cada celda.
+
+    Con la hoja vacía la tabla tiene una fila en blanco, que Excel amplía al escribir debajo.
+    """
+    ultima = max(hoja.max_row, 2)
+    tabla = Table(
+        displayName=nombre.replace(" ", ""),
+        ref=f"A1:{get_column_letter(num_columnas)}{ultima}",
+        tableStyleInfo=TableStyleInfo(name="TableStyleMedium2", showRowStripes=True),
+    )
+    hoja.add_table(tabla)
+
+
+def _rellenar(hoja, nombre, columnas):
+    """Las filas de la hoja con los datos actuales."""
+    for fila, (elemento, valores) in enumerate(_filas(nombre), 2):
+        for i, (columna, valor) in enumerate(zip(columnas, valores, strict=True), 1):
+            celda = hoja.cell(fila, i)
+            celda.value = _a_celda(columna, valor, elemento)
+            if columna.clase == "codigo":
+                celda.number_format = "@"
+            if isinstance(celda.value, str):
+                # Un texto que empieza por «=» se guardaría como fórmula.
+                celda.data_type = "s"
+                if "\n" in celda.value:
+                    celda.alignment = Alignment(wrap_text=True, vertical="top")
 
 
 # --- Importación

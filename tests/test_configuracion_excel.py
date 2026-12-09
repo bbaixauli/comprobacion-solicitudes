@@ -475,3 +475,39 @@ def test_confirmar_desde_la_web(admin, solicitud, tipo):  # noqa: F811
 def test_importar_sin_fichero(admin):
     r = admin.post("/admin/excel/importar/", {})
     assert "errorlist" in r.content.decode()
+
+
+# --- Accesibilidad del libro (#42)
+
+
+@pytest.mark.django_db
+def test_libro_accesible_con_datos(dni):
+    from apariencia.models import Apariencia
+
+    Apariencia(pk=1, organizacion="Ayuntamiento de Ejemplo").save()
+    # hc: hoja de cálculo
+    hc = openpyxl.load_workbook(io.BytesIO(excel.exportar()))
+    assert hc.properties.title == "Configuración de tipos de expediente y de documento"
+    assert hc.properties.language == "es-ES"
+    assert hc.properties.creator == "Ayuntamiento de Ejemplo"
+    assert hc.sheetnames[0] == excel.INSTRUCCIONES
+    assert hc[excel.INSTRUCCIONES]["A1"].style == "Title"
+    tablas = {h: list(hc[h].tables.items()) for h in excel.HOJAS}
+    assert tablas[excel.DOCUMENTOS] == [("Documentos", "A1:D2")]
+    assert tablas[excel.CAMPOS] == [("Campos", "A1:F3")]  # nif y caducidad
+    assert tablas[excel.ESPERADOS][0][0] == "Documentosesperados"
+    for h in excel.HOJAS:
+        assert hc[h].print_title_rows == "$1:$1"
+
+
+@pytest.mark.django_db
+def test_plantilla_vacia_con_tablas_que_se_importa():
+    contenido = excel.exportar(None)
+    hc = openpyxl.load_workbook(io.BytesIO(contenido))
+    assert list(hc[excel.EXPEDIENTES].tables.items()) == [("Expedientes", "A1:G2")]
+    # Filas escritas debajo de la tabla, como al añadirlas a mano.
+    hc[excel.DOCUMENTOS].append(["Nuevo", "", "No", ""])
+    salida = io.BytesIO()
+    hc.save(salida)
+    resumen = excel.importar(salida)
+    assert TipoDocumento.objects.get().nombre == "Nuevo" and "1 nuevos" in str(resumen)

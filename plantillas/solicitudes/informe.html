@@ -25,11 +25,21 @@
 {% if informe.datos.no_reconocidos %}<h3>Documentos sin tipo reconocido</h3><ul>{% for d in informe.datos.no_reconocidos %}<li>{{ d.nombre }}</li>{% endfor %}</ul>{% endif %}
 {% if informe.datos.sin_analizar %}<h3>Sin analizar</h3><ul>{% for x in informe.datos.sin_analizar %}<li>{{ x.nombre }}{% if x.motivo %}: {{ x.motivo }}{% endif %}</li>{% endfor %}</ul>{% endif %}
 <textarea id="tabla-texto" hidden readonly>{{ tabla_texto }}</textarea>
+{# Versión con formato para pegar en Word u otro procesador: títulos y una tabla real. #}
+<template id="informe-copia"><h1>{{ informe }}</h1>
+<p>{{ informe.solicitud.tipo.nombre }} · generado el {{ informe.creado|fecha_hora }}</p>
+<h2>Documentación</h2>
+<table border="1" cellpadding="4"><thead><tr><th scope="col">Documento</th><th scope="col">Obligatorio</th><th scope="col">Aportado</th></tr></thead>
+<tbody>{% for e in tabla %}<tr><td>{{ e.tipo }}</td><td>{{ e.obligatorio|yesno:"Sí,No" }}</td><td>{% for d in e.documentos %}{{ d.nombre }} ({{ d.origen }}){% if not forloop.last %}<br>{% endif %}{% empty %}{% if e.falta %}<strong>Falta</strong>{% else %}No aportado{% endif %}{% endfor %}</td></tr>{% endfor %}</tbody></table>
+{% if informe.datos.no_reconocidos %}<h3>Documentos sin tipo reconocido</h3><ul>{% for d in informe.datos.no_reconocidos %}<li>{{ d.nombre }}</li>{% endfor %}</ul>{% endif %}
+{% if informe.datos.sin_analizar %}<h3>Sin analizar</h3><ul>{% for x in informe.datos.sin_analizar %}<li>{{ x.nombre }}{% if x.motivo %}: {{ x.motivo }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+<h2>Informe</h2>
+<div data-parrafos></div></template>
 <h2>Texto</h2>
 <form method="post" class="ficha ancha">{% csrf_token %}
   {{ form.as_p }}
   <button class="boton">Guardar cambios</button>
-  <button type="button" data-copiar="tabla-texto id_texto">Copiar informe</button> <span id="copiado" role="status"></span>
+  <button type="button" data-copiar="tabla-texto id_texto" data-copiar-html="informe-copia" data-parrafos="id_texto">Copiar informe</button> <span id="copiado" role="status"></span>
 </form>
 {% if informe.editado_por %}<p>Editado por {{ informe.editado_por }} el {{ informe.editado|fecha_hora }}.</p>
 <details><summary>Texto generado originalmente</summary><pre>{{ informe.texto_generado }}</pre></details>{% endif %}

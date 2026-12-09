@@ -38,6 +38,8 @@ def paginas(crear_fichero):
 
 
 def comprobar(html, ruta):
+    # Lo que va en <template> no se muestra: es, por ejemplo, el informe para copiar.
+    html = re.sub(r"<template.*?</template>", "", html, flags=re.S)
     titulo = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
     pagina, _, aplicacion = titulo.rpartition(" – ")
     assert aplicacion == APLICACION and pagina.strip(), (ruta, titulo)
