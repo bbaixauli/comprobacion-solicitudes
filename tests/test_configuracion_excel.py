@@ -493,7 +493,7 @@ def test_libro_accesible_con_datos(dni):
     assert hc.sheetnames[0] == excel.INSTRUCCIONES
     assert hc[excel.INSTRUCCIONES]["A1"].style == "Title"
     tablas = {h: list(hc[h].tables.items()) for h in excel.HOJAS}
-    assert tablas[excel.DOCUMENTOS] == [("Documentos", "A1:D2")]
+    assert tablas[excel.DOCUMENTOS] == [("Documentos", "A1:E2")]
     assert tablas[excel.CAMPOS] == [("Campos", "A1:F3")]  # nif y caducidad
     assert tablas[excel.ESPERADOS][0][0] == "Documentosesperados"
     for h in excel.HOJAS:

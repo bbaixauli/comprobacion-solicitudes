@@ -36,7 +36,7 @@ def instantanea(envio):
     r = revisar(envio)
 
     def documento(d):
-        return {
+        resultado = {
             "nombre": str(d),
             "tipo": d.nombre_efectivo,
             "confirmado": d.tipo_corregido,
@@ -55,6 +55,10 @@ def instantanea(envio):
                 for x in d.datos
             ],
         }
+        # Solo cuando lo es: así no cambia la instantánea de los informes ya generados.
+        if d.sin_analizar:
+            resultado["sin_analizar"] = True
+        return resultado
 
     return {
         "expediente": envio.solicitud.numero,
@@ -84,6 +88,8 @@ def _texto_documento(d):
     detalles = []
     if d["confirmado"]:
         detalles.append("tipo confirmado por una persona")
+    elif d.get("sin_analizar"):
+        detalles.append("tipo por su extensión; contenido no analizado")
     elif d["confianza"]:
         detalles.append(f"confianza {d['confianza'].lower()}")
     if d["varios"]:
@@ -196,6 +202,8 @@ def _comparable(datos):
 def origen(documento, datos):
     if documento["confirmado"]:
         texto = "indicado en la revisión"
+    elif documento.get("sin_analizar"):
+        texto = "reconocido por su extensión"
     elif documento["confianza"]:
         texto = f"detectado, confianza {documento['confianza'].lower()}"
     else:

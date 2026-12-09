@@ -13,12 +13,13 @@ from django.core.files.base import File
 from django.core.files.temp import NamedTemporaryFile
 from django.db import transaction
 from django.db.models import Max
+from django.utils import timezone
 
 from auditoria.registro import registrar
-from configuracion.models import LimitesSubida, TipoExpediente
+from configuracion.models import LimitesSubida, TipoDocumento, TipoExpediente
 
 from . import formatos
-from .models import Envio, Fichero, Solicitud
+from .models import Documento, Envio, Fichero, Solicitud
 
 log = logging.getLogger(__name__)
 MB = 1024 * 1024
@@ -288,9 +289,12 @@ def aportar(solicitud, subidos, usuario, sustituye=False):
     """Añade ZIP y ficheros sueltos a una solicitud. Se valida todo antes de guardar nada."""
     numero, paquetes = solicitud.numero, []
     sueltos = [s for s in subidos if not _es_zip(s)]
+    sin_analizar = TipoDocumento.por_extension() if sueltos else {}
     for subido in sueltos:
         subido.seek(0)
-        if not formatos.detectar(subido.read(formatos.BYTES)):
+        if not formatos.detectar(subido.read(formatos.BYTES)) and not _tipo_sin_analizar(
+            subido.name, subido, sin_analizar
+        ):
             raise ErrorIngesta(
                 f"{subido.name}: tipo de fichero no admitido",
                 f"{subido.name}: este tipo de fichero no se admite. Envía PDF, imágenes (JPEG, "
@@ -326,6 +330,7 @@ def extraer(envio):
     """Extrae los ficheros, todo o nada. Uno dañado queda en error sin impedir el resto."""
     limites = LimitesSubida.actual()
     restante = limites.max_descomprimido_mb * MB
+    sin_analizar = TipoDocumento.por_extension()
     creados = []
     try:
         with envio.archivo.open() as archivo, transaction.atomic():
@@ -334,12 +339,16 @@ def extraer(envio):
                 for ruta, info in entradas:
                     fichero = Fichero(envio=envio, ruta_original=ruta)
                     creados.append(fichero)
+                    tipo = None
                     try:
-                        restante -= _extraer_uno(z, info, fichero, restante)
+                        escrito, tipo = _extraer_uno(z, info, fichero, restante, sin_analizar)
+                        restante -= escrito
                     except ERRORES_ZIP:
                         fichero.estado = Fichero.Estado.ERROR
                         fichero.error = "El fichero está dañado dentro del ZIP"
                     fichero.save()
+                    if tipo:
+                        _documento_sin_analizar(fichero, tipo)
             envio.estado = Envio.Estado.EXTRAIDO
             envio.save(update_fields=["estado"])
     except BaseException:
@@ -349,7 +358,8 @@ def extraer(envio):
         raise
 
 
-def _extraer_uno(z, info, fichero, restante):
+def _extraer_uno(z, info, fichero, restante, sin_analizar):
+    """Guarda el fichero. Devuelve lo escrito y, si se recibe sin analizar, su tipo."""
     h, escrito = hashlib.sha256(), 0
     with NamedTemporaryFile() as temporal:
         with z.open(info) as origen:
@@ -367,12 +377,41 @@ def _extraer_uno(z, info, fichero, restante):
         fichero.formato = formatos.detectar(temporal.read(formatos.BYTES))
         temporal.seek(0)
         fichero.sha256 = h.hexdigest()
+        tipo = None
         if original := _ya_aportado(fichero):
             fichero.estado, fichero.duplicado_de = Fichero.Estado.DUPLICADO, original
         elif not fichero.formato:
-            fichero.estado = Fichero.Estado.NO_PROCESADO
+            tipo = _tipo_sin_analizar(fichero.ruta_original, temporal, sin_analizar)
+            fichero.estado = Fichero.Estado.SIN_ANALIZAR if tipo else Fichero.Estado.NO_PROCESADO
+        temporal.seek(0)
         fichero.archivo.save("fichero", File(temporal), save=False)
-    return escrito
+    return escrito, tipo
+
+
+def _extension(nombre):
+    return PurePosixPath(nombre).suffix.lower().lstrip(".")
+
+
+def _tipo_sin_analizar(nombre, archivo, sin_analizar):
+    """Tipo de documento por la extensión, si su contenido encaja con ella. No se lee más."""
+    extension = _extension(nombre)
+    if extension not in sin_analizar:
+        return None
+    archivo.seek(0)
+    cabecera = archivo.read(formatos.BYTES)
+    return sin_analizar[extension] if formatos.encaja(extension, cabecera) else None
+
+
+def _documento_sin_analizar(fichero, tipo):
+    """El documento del fichero, con el tipo asignado por el código. No pasa por el modelo."""
+    Documento.objects.create(
+        fichero=fichero,
+        estado=Documento.Estado.ANALIZADO,
+        analizado=timezone.now(),
+        tipo=tipo,
+        tipo_nombre=tipo.nombre,
+        motivo=f"Reconocido por su extensión .{_extension(fichero.ruta_original)}",
+    )
 
 
 def _ya_aportado(fichero):

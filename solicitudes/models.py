@@ -201,6 +201,8 @@ class Fichero(Recuperable):
         PROCESANDO = "procesando", "Procesando"
         PROCESADO = "procesado", "Procesado"
         NO_PROCESADO = "no_procesado", "No procesado"
+        # Asignado a un tipo de documento por su extensión, sin leer su contenido.
+        SIN_ANALIZAR = "sin_analizar", "Recibido sin analizar"
         DUPLICADO = "duplicado", "Ya aportado"
         ERROR = "error", "Error"
 
@@ -381,6 +383,11 @@ class Documento(Recuperable):
     @property
     def nombre_efectivo(self):
         return self.tipo_manual_nombre if self.tipo_corregido else self.tipo_nombre
+
+    @property
+    def sin_analizar(self):
+        """Se recibe sin analizar: no tiene páginas ni se envía al modelo de lenguaje."""
+        return self.fichero.estado == Fichero.Estado.SIN_ANALIZAR
 
     @property
     def clasificado(self):
