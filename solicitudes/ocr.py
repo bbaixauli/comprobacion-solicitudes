@@ -62,6 +62,11 @@ def numero_paginas(ruta):
     return _extraer("info", ruta)["paginas"]
 
 
+def firmas(ruta):
+    """Firmas electrónicas de un PDF, comprobadas en el subproceso. Ver firmas.py."""
+    return _extraer("firmas", ruta)["firmas"]
+
+
 def imagen_pagina(ruta, numero):
     """PNG de una página, para verla sin abrir el PDF en el navegador."""
     with tempfile.TemporaryDirectory() as carpeta:

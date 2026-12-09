@@ -221,6 +221,9 @@ class Fichero(Recuperable):
     num_paginas = models.PositiveIntegerField("páginas", null=True, blank=True)
     estado = models.CharField(max_length=12, choices=Estado, default=Estado.PENDIENTE)
     error = models.TextField(blank=True)
+    # Firmas electrónicas del PDF (ver firmas.py). None: sin comprobar; [] : no tiene.
+    firmas = models.JSONField(null=True, blank=True, editable=False)
+    firmas_error = models.TextField(blank=True, editable=False)
 
     class Meta:
         ordering = ["ruta_original"]
