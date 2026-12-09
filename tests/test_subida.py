@@ -32,7 +32,7 @@ def test_subir_varios_con_resultado_por_fichero(gestor, tipo):
     ).content.decode()
     assert "2026-001234-000001: recibido (aportación 1)" in r
     assert "2026-001234-000002: recibido" in r
-    assert "malo.zip: El nombre debe empezar" in r
+    assert "malo.zip: El nombre del fichero debe empezar" in r
     assert "2026-001234-000003.zip: El fichero no es un ZIP" in r
     assert "2026-001234-000004.zip: El fichero no es un ZIP" in r
     assert Solicitud.objects.count() == 2
@@ -155,3 +155,18 @@ def test_ficheros_ordenados_por_ruta(gestor, crear_fichero):
         Fichero.objects.create(envio=f.envio, ruta_original=ruta, archivo="a", sha256="a" * 64)
     r = gestor.get("/solicitudes/2026-001234-000001/")
     assert [x.ruta_original for x in r.context["ficheros"]] == ["a.pdf", "b.pdf", "c.pdf"]
+
+
+def test_errores_de_ingesta_explican_como_resolverlo(gestor, tipo):
+    r = subir(gestor, fichero("documentacion.zip"), fichero(contenido=b"no")).content.decode()
+    assert "documentacion.zip: El nombre del fichero debe empezar por el número de expediente" in r
+    assert "Cámbiale el nombre y súbelo de nuevo." in r
+    assert "está dañado. Vuelve a crearlo y súbelo de nuevo." in r
+    detalle = "/solicitudes/2026-001234-000001/"
+    subir(gestor, fichero())
+    r = gestor.post(
+        detalle + "aportar/",
+        {"ficheros": [SimpleUploadedFile("hoja.xlsx", b"PK\x03\x04x")]},
+        follow=True,
+    ).content.decode()
+    assert "hoja.xlsx: este tipo de fichero no se admite. Envía PDF" in r

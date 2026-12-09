@@ -79,7 +79,7 @@ def subir(request):
                     envio = ingestar_zip(fichero, fichero.name, request.user, sustituye)
                     sustituidas.add(numero)
                 except ErrorIngesta as e:
-                    messages.error(request, f"{fichero.name}: {e}")
+                    messages.error(request, f"{fichero.name}: {e.en_pantalla}")
                 else:
                     messages.success(
                         request, f"{envio.solicitud.numero}: recibido (aportación {envio.version})"
@@ -144,7 +144,7 @@ def aportar_documentos(request, numero):
             aportar(solicitud, form.cleaned_data["ficheros"], request.user, sustituye)
             messages.success(request, "Documentación recibida")
         except ErrorIngesta as e:
-            messages.error(request, str(e))
+            messages.error(request, e.en_pantalla)
     return redirect("detalle", numero)
 
 

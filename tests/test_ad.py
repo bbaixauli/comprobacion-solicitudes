@@ -110,17 +110,17 @@ def test_probar(config_ldap):
     assert d.probar() == "Conexión correcta"
     assert d.probar("anidado").endswith("Gestión")
     assert d.probar("singrupo").endswith("Sin acceso")
-    assert "no se encuentra el usuario" in d.probar("nadie")
+    assert "no se encuentra la cuenta de prueba" in d.probar("nadie")
 
 
 @pytest.mark.parametrize(
     ("campo", "valor", "mensaje"),
     [
         ("base_dn", "DC=otro,DC=test", "DN base"),
-        ("grupo_gestores", "CN=no,DC=pruebas,DC=test", "grupo de gestores"),
-        ("grupo_admins", "no es un dn", "grupo de administradores"),
-        ("grupo_admins", f"CN=gestor,{USUARIOS_DN}", "grupo de administradores"),
-        ("usuario_enlace", f"CN=no,{USUARIOS_DN}", "enlace incorrectos"),
+        ("grupo_gestores", "CN=no,DC=pruebas,DC=test", "grupo con perfil de gestión"),
+        ("grupo_admins", "no es un dn", "grupo con perfil de administración"),
+        ("grupo_admins", f"CN=gestor,{USUARIOS_DN}", "grupo con perfil de administración"),
+        ("usuario_enlace", f"CN=no,{USUARIOS_DN}", "enlace no son correctas"),
         ("puerto", 1, "No se puede conectar"),
     ],
 )

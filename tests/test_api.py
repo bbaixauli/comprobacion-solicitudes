@@ -661,3 +661,9 @@ def test_el_borrado_por_conservacion_funciona_con_envios_de_la_api(client, clave
     Envio.objects.update(recibido=timezone.now() - timedelta(days=2))
     Solicitud.objects.update(estado="revisable")
     assert conservacion.purgar() == 1 and TokenAPI.objects.exists()
+
+
+def test_mensajes_de_error_de_la_api_sin_cambios(client, clave, datos):
+    """La pantalla explica cómo resolverlo; la API mantiene su texto, que leen programas."""
+    r = enviar(client, clave, zip_subido({"../a": b"x"}))
+    assert r.json()["mensaje"] == "El ZIP contiene rutas no permitidas"
