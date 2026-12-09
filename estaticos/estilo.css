@@ -137,3 +137,13 @@ summary { cursor: pointer; color: var(--color-enlace); }
   .navegacion a[aria-current] { border-bottom-width: 4px; }
   :focus-visible { outline: 2px solid Highlight; }
 }
+
+/* --- Apariencia */
+fieldset { margin: 0 0 1.5rem; padding: .75rem 1rem; border: 1px solid var(--color-separador); border-radius: var(--radio-tarjeta); }
+legend { padding: 0 .25rem; font-weight: 700; font-size: 1.125rem; }
+.selector-color { width: 2.75rem; height: 2.5rem; margin-left: .5rem; padding: .125rem; vertical-align: middle; border: 1px solid var(--color-borde-control); border-radius: var(--radio-control); background: var(--color-fondo-alt); }
+#apariencia input[data-token^="color"] { width: 8rem; font-family: var(--fuente-mono); }
+.vista-previa { overflow: hidden; border: 1px solid var(--color-separador); border-radius: var(--radio-tarjeta); background: var(--color-fondo); font-family: var(--fuente); color: var(--color-texto); }
+.vista-previa .ficha { margin: 1rem; }
+.vista-previa .aviso { margin: .5rem 0; }
+.logo-actual { vertical-align: middle; padding: .25rem; background: var(--color-marca); border-radius: var(--radio-control); }

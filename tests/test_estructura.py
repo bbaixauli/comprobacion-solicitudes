@@ -32,6 +32,7 @@ def paginas(crear_fichero):
         "/admin/documentos/", f"/admin/documentos/{t.pk}/", "/admin/llm/", "/admin/limites/",
         "/admin/ldap/", "/admin/tokens/", "/admin/tokens/nuevo/", "/admin/auditoria/",
         "/admin/estado/", "/admin/conservacion/", "/admin/excel/importar/",
+        "/admin/apariencia/", "/admin/apariencia/restablecer/",
     ]  # fmt: skip
 
 

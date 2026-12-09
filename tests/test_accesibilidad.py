@@ -2,6 +2,7 @@
 
 import pytest
 from axe_playwright_python.sync_playwright import Axe
+from playwright.sync_api import expect
 
 from .test_estructura import paginas  # noqa: F401 (fixture)
 from .test_navegador import pagina  # noqa: F401 (fixture)
@@ -81,3 +82,43 @@ def test_la_actualizacion_automatica_se_puede_pausar(pagina, crear_fichero):  # 
     assert pagina.evaluate("window.sinRecargar === true")
     pagina.reload()  # la pausa se recuerda en la sesión
     assert pagina.inner_text("[data-pausar]") == "Reanudar la actualización"
+
+
+def test_axe_con_la_paleta_de_valladolid(pagina, paginas):  # noqa: F811
+    from apariencia.models import Apariencia
+    from apariencia.tokens import FUENTE_VALLADOLID, TOKENS
+
+    a = Apariencia(pk=1, fuente=FUENTE_VALLADOLID, organizacion="Ayuntamiento de Valladolid")
+    for t in TOKENS:
+        setattr(a, t.campo, t.valladolid)
+    a.save()
+    problemas = {}
+    for ruta in paginas[:8] + ["/admin/apariencia/"]:
+        pagina.goto(ruta)
+        assert (
+            pagina.evaluate("getComputedStyle(document.querySelector('.cabecera')).backgroundColor")
+            == "rgb(152, 0, 70)"
+        )
+        if encontradas := incidencias(pagina):
+            problemas[ruta] = encontradas
+    assert problemas == {}
+
+
+def test_vista_previa_de_la_apariencia(pagina):  # noqa: F811
+    pagina.goto("/admin/apariencia/")
+    fondo = "getComputedStyle(document.querySelector('#vista-previa .cabecera')).backgroundColor"
+    assert pagina.evaluate(fondo) == "rgb(31, 58, 95)"
+    pagina.fill("[name=color_marca]", "#980046")
+    assert pagina.evaluate(fondo) == "rgb(152, 0, 70)"
+    # La página no cambia hasta guardar; el selector de color sigue al campo.
+    assert (
+        pagina.evaluate(
+            "getComputedStyle(document.querySelector('header.cabecera')).backgroundColor"
+        )
+        == "rgb(31, 58, 95)"
+    )
+    assert pagina.input_value("[name=color_marca] + .selector-color") == "#980046"
+    pagina.click("button:text-is('Guardar apariencia')")
+    pagina.wait_for_selector("text=Apariencia guardada")
+    # La hoja del tema puede llegar después del texto: expect reintenta.
+    expect(pagina.locator("header.cabecera")).to_have_css("background-color", "rgb(152, 0, 70)")

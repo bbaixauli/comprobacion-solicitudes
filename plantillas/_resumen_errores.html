@@ -1,0 +1,4 @@
+{% if form.errors %}<div class="aviso error" role="alert"><strong>Error:</strong> revisa {% if form.errors|length == 1 %}este dato{% else %}estos datos{% endif %}.
+  {{ form.non_field_errors }}
+  <ul>{% for field in form.visible_fields %}{% if field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }}</a>: {{ field.errors.0 }}</li>{% endif %}{% endfor %}{% for field in form.hidden_fields %}{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}{% endfor %}</ul>
+</div>{% endif %}

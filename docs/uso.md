@@ -42,6 +42,9 @@ El código son las seis cifras centrales del número y no se puede cambiar. Indi
 
 En ambos listados se pueden marcar varios tipos y borrarlos a la vez. Se borran los que no están en uso y se indica cuáles se han quedado: un tipo de expediente con solicitudes (puedes desactivarlo) o un tipo de documento que usa algún expediente o alguna corrección.
 
+### Apariencia
+Colores, tipografía, logo, icono de la pestaña y textos de la cabecera, el pie y la pantalla de acceso. Si una combinación de colores no alcanza el contraste necesario para la accesibilidad, se guarda pero se avisa. Ver [Apariencia](apariencia.md).
+
 ### Configuración en Excel
 Los tipos de documento, sus campos, los tipos de expediente y sus documentos esperados se pueden descargar y cargar en un libro de Excel con una hoja para cada tabla. En los listados de Expedientes y Documentos:
 - **Exportar esta tabla** o **toda la configuración**. Sirve también para copiarla de una instalación a otra.

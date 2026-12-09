@@ -60,6 +60,10 @@ MATRIZ = {
     "admin/llm/": (302, 403, 403, 200),
     "admin/limites/": (302, 403, 403, 200),
     "salud/": (200, 200, 200, 200),
+    "tema.css": (200, 200, 200, 200),
+    "tema/<str:archivo>": (404, 404, 404, 404),  # pública; no existe la imagen de la prueba
+    "admin/apariencia/": (302, 403, 403, 200),
+    "admin/apariencia/restablecer/": (302, 403, 403, 200),
 }
 
 
@@ -91,6 +95,7 @@ def test_matriz(client, crear_usuario, crear_fichero, ruta, indice, rol):
     fichero = crear_fichero(estado="no_procesado")
     pk = {
         "api/": 1,
+        "tema/": 0,
         "admin/tokens/": 1,
         "admin/retener/": fichero.envio.solicitud.numero,
         "solicitudes/": fichero.envio.solicitud.numero,
@@ -110,6 +115,7 @@ def test_matriz(client, crear_usuario, crear_fichero, ruta, indice, rol):
         if ruta.startswith(prefijo):
             ruta_real = ruta.replace("<int:pk>", str(valor)).replace("<str:numero>", str(valor))
             ruta_real = ruta_real.replace("<int:numero>", "1")
+            ruta_real = ruta_real.replace("<str:archivo>", "0" * 64 + ".png")
             break
     else:
         ruta_real = ruta

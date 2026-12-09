@@ -42,6 +42,7 @@ Para ver un expediente completo:
 | [Instalación](docs/instalacion.md) | Quien despliega la aplicación |
 | [API](docs/api.md) | Quien envía documentación desde un proceso automático |
 | [Operación](docs/operacion.md) | Copias, restauración, incidencias y conservación |
+| [Apariencia](docs/apariencia.md) | Colores, logo y textos; valores para el Ayuntamiento de Valladolid |
 | [Desarrollo](docs/desarrollo.md) | Quien modifica el código |
 
 ## Cómo está hecha

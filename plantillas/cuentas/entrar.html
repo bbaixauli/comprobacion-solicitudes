@@ -2,7 +2,7 @@
 {% block titulo %}Entrar{% endblock %}
 {% block contenido %}
 <h1>Entrar</h1>
-<p>Uso reservado al personal autorizado. La actividad queda registrada.</p>
+{% if apariencia.aviso_acceso %}<p>{{ apariencia.aviso_acceso }}</p>{% endif %}
 <form method="post" class="ficha">{% csrf_token %}
   {{ form.as_p }}
   <input type="hidden" name="next" value="{{ next }}">

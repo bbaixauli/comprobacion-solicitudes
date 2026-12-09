@@ -26,6 +26,8 @@ ACCIONES = {
     "documento_borrar": (None, "borrar tipo de documento"),
     "excel_exportar": ("exportar configuración", None),
     "config_llm": (None, "configurar LLM"),
+    "apariencia": (None, "configurar apariencia"),
+    "apariencia_restablecer": (None, "restablecer apariencia"),
     "limites": (None, "configurar límites"),
     "config_ldap": (None, "configurar directorio"),
     "conservacion": (None, "configurar conservación"),
@@ -43,7 +45,7 @@ SIN_REGISTRO = {
     "inicio", "administracion", "subir", "aportar", "entrar", "salir", "salud", "expedientes",
     "documentos", "estado",
     "api_envios", "api_envio", "expedientes_borrar", "documentos_borrar",
-    "excel_importar", "excel_plantilla",
+    "excel_importar", "excel_plantilla", "tema_css", "tema_imagen",
 }  # fmt: skip
 # Consultas repetidas en poco tiempo (recargas, páginas de un visor) se registran una vez.
 REPETICION_MINUTOS = 10

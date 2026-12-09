@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Restablecer la apariencia{% endblock %}
+{% block contenido %}
+<h1>Restablecer la apariencia</h1>
+<form method="post" class="ficha">{% csrf_token %}
+  <p>Se vuelve a los colores, las fuentes y el logo genéricos, y se quita el icono propio. Los textos (nombre, organización, pie y aviso de acceso) se conservan.</p>
+  <div class="acciones"><button class="boton peligro">Restablecer</button> <a href="{% url 'apariencia' %}">Cancelar</a></div>
+</form>
+{% endblock %}

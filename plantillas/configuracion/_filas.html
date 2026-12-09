@@ -11,5 +11,5 @@
   </tbody>
 </table></div>
 <template id="fila-{{ filas.prefix }}">{% include "configuracion/_fila.html" with f=filas.empty_form %}</template>
-<p><button type="button" data-anadir="{{ filas.prefix }}">Añadir fila</button></p>
+<p><button type="button" hidden data-anadir="{{ filas.prefix }}">Añadir fila</button></p>
 <script src="{% static 'filas.js' %}" defer></script>

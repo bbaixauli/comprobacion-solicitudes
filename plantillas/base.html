@@ -3,20 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Inicio{% endblock %} – {{ aplicacion.nombre }}</title>
+  <title>{% block titulo %}Inicio{% endblock %} – {{ apariencia.nombre_aplicacion }}{% if apariencia.organizacion %} – {{ apariencia.organizacion }}{% endif %}</title>
   <link rel="stylesheet" href="{% static 'estilo.css' %}">
+  <link rel="stylesheet" href="{% url 'tema_css' %}?v={{ apariencia.version }}">
+  {% if apariencia.favicon %}<link rel="icon" href="{% url 'tema_imagen' apariencia.favicon %}">{% endif %}
   {% block cabecera %}{% endblock %}
 </head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido principal</a>
 <header class="cabecera">
-  <a class="marca" href="{% url 'inicio' %}"><img src="{% static 'logo.svg' %}" alt="" width="40" height="40"> {{ aplicacion.nombre }}</a>
+  <a class="marca" href="{% url 'inicio' %}">{% if apariencia.logo %}<img src="{% url 'tema_imagen' apariencia.logo %}" alt="{{ apariencia.organizacion }}" height="40">{% else %}<img src="{% static 'logo.svg' %}" alt="" width="40" height="40">{% endif %} {{ apariencia.nombre_aplicacion }}</a>
   {% if user.is_authenticated %}
   <form class="usuario" method="post" action="{% url 'salir' %}">{% csrf_token %}
+    {% if apariencia.url_ayuda %}<a href="{{ apariencia.url_ayuda }}">Ayuda</a>{% endif %}
     <span>{{ user.get_full_name|default:user.username }} ({{ user.get_rol_display }})</span>
     <button>Cerrar sesión</button>
   </form>
-  {% endif %}
+  {% elif apariencia.url_ayuda %}<p class="usuario"><a href="{{ apariencia.url_ayuda }}">Ayuda</a></p>{% endif %}
 </header>
 {% if user.is_authenticated %}
 <nav class="navegacion" aria-label="Principal">
@@ -33,7 +36,11 @@
 </main>
 <footer class="pie">
   <ul>
-    <li>{{ aplicacion.nombre }}, versión {{ aplicacion.version }}</li>
+    <li>{{ apariencia.nombre_aplicacion }}, versión {{ version }}</li>
+    {% if apariencia.unidad_responsable %}<li>{{ apariencia.unidad_responsable }}</li>{% endif %}
+    {% if apariencia.soporte %}<li>Soporte: {{ apariencia.soporte }}</li>{% endif %}
+    {% if apariencia.url_accesibilidad %}<li><a href="{{ apariencia.url_accesibilidad }}">Declaración de accesibilidad</a></li>{% endif %}
+    {% if apariencia.url_ayuda %}<li><a href="{{ apariencia.url_ayuda }}">Ayuda</a></li>{% endif %}
   </ul>
 </footer>
 </body>

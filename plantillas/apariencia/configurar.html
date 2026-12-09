@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}Apariencia{% endblock %}
+{% block ancho %}ancho{% endblock %}
+{% block contenido %}
+<h1>Apariencia</h1>
+<p>Colores, tipografía, logo y textos comunes. Por defecto, un aspecto genérico; los valores para el Ayuntamiento de Valladolid están en la documentación (<code>docs/apariencia.md</code>).</p>
+<div class="revision">
+<form method="post" enctype="multipart/form-data" class="ficha ancha" id="apariencia">{% csrf_token %}
+  {% include "_resumen_errores.html" %}
+  {% for titulo, campos in form.grupos %}
+  <fieldset>
+    <legend>{{ titulo }}</legend>
+    {% if titulo == "Identidad" %}<p class="secundario">Logo actual: {% if apariencia.logo %}<img class="logo-actual" src="{% url 'tema_imagen' apariencia.logo %}" alt="Logo actual" height="40">{% else %}el genérico{% endif %}</p>{% endif %}
+    {% for campo in campos %}<div class="campo">{{ campo.as_field_group }}</div>{% endfor %}
+  </fieldset>
+  {% endfor %}
+  <div class="acciones"><button class="boton">Guardar apariencia</button> <a href="{% url 'apariencia_restablecer' %}">Restablecer los valores por defecto</a></div>
+</form>
+<aside class="visor" aria-labelledby="titulo-vista-previa">
+  <h2 id="titulo-vista-previa">Vista previa</h2>
+  <p class="secundario">Cambia al modificar los colores, antes de guardar.</p>
+  <div class="vista-previa" id="vista-previa">
+    <div class="cabecera"><span class="marca">{{ apariencia.nombre_aplicacion }}</span></div>
+    <div class="navegacion"><ul><li><a href="#vista-previa" aria-current="true">Sección activa</a></li><li><a href="#vista-previa">Otra sección</a></li></ul></div>
+    <div class="ficha">
+      <p>Texto principal con un <a href="#vista-previa">enlace</a>. <span class="secundario">Texto secundario.</span></p>
+      <label for="ejemplo">Campo</label> <input id="ejemplo" value="Valor">
+      <div class="acciones"><button type="button" class="boton">Principal</button> <button type="button">Secundario</button> <button type="button" class="peligro">Borrar</button></div>
+      <p class="aviso error"><strong>Error:</strong> mensaje de error.</p>
+      <p class="aviso success"><strong>Hecho:</strong> mensaje de éxito.</p>
+      <p class="aviso warning"><strong>Atención:</strong> advertencia.</p>
+      <p class="aviso"><strong>Información:</strong> mensaje informativo.</p>
+    </div>
+  </div>
+</aside>
+</div>
+<h2>Contraste de los colores guardados</h2>
+<p>La accesibilidad (WCAG 2.1 AA) exige 4,5:1 en el texto y 3:1 en bordes de controles y foco. Se puede guardar sin alcanzarlo, pero la aplicación dejaría de cumplir el manual de estilos.</p>
+<div class="tabla" tabindex="0" role="region" aria-label="Contraste de los colores"><table>
+  <caption class="oculto">Contraste de los colores</caption>
+  <thead><tr><th scope="col">Combinación</th><th scope="col">Colores</th><th scope="col" class="num">Contraste</th><th scope="col" class="num">Mínimo</th><th scope="col">Resultado</th></tr></thead>
+  <tbody>{% for r in contrastes %}<tr>
+    <td>{{ r.descripcion }}</td><td><code>{{ r.color }}</code> sobre <code>{{ r.fondo }}</code></td>
+    <td class="num">{{ r.valor|floatformat:2 }}:1</td><td class="num">{{ r.minimo|floatformat:1 }}:1</td>
+    <td>{% if r.cumple %}Cumple{% else %}<strong class="errorlist">Insuficiente</strong>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<script src="{% static 'apariencia.js' %}" defer></script>
+{% endblock %}

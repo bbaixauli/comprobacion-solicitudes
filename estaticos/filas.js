@@ -1,4 +1,6 @@
+// El botón empieza oculto: sin este script no haría nada.
 document.querySelectorAll("[data-anadir]").forEach((boton) => {
+  boton.hidden = false;
   boton.addEventListener("click", () => {
     const prefijo = boton.dataset.anadir;
     const total = document.getElementById(`id_${prefijo}-TOTAL_FORMS`);

@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "solicitudes",
     "operacion",
     "api",
+    "apariencia",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
