@@ -222,7 +222,8 @@ def _privado(respuesta):
 def separar(request, pk):
     fichero = _fichero(request, pk)
     total = fichero.num_paginas or 0
-    if not fichero.documentos.exists():
+    # Lo que se recibe sin analizar no tiene páginas que separar.
+    if not fichero.documentos.exists() or fichero.estado == Fichero.Estado.SIN_ANALIZAR:
         raise Http404
     confirmar = False
     marcadas = separacion.inicios_actuales(fichero)
@@ -304,11 +305,19 @@ def _bloqueado(documento):
 
 
 def _reanalizar(documento):
+    """Vuelve a analizarlo. Lo que se recibe sin analizar no tiene contenido que analizar."""
+    if documento.sin_analizar:
+        return False
     preparar_analisis(documento)
     analizar_documento.defer(documento_id=documento.pk)
+    return True
 
 
 EN_CURSO = "El documento se está analizando. Espera a que termine."
+SIN_ANALIZAR = (
+    "Este fichero se recibe sin analizar: su tipo se asigna por la extensión y no tiene contenido "
+    "que analizar."
+)
 
 
 @require_safe
@@ -346,15 +355,18 @@ def corregir_tipo(request, pk):
             messages.error(request, EN_CURSO)
         elif deshacer:
             quitar_tipo(actual)
-            _reanalizar(actual)
-            messages.success(request, "Se volverá a clasificar el documento")
+            if _reanalizar(actual):
+                messages.success(request, "Se volverá a clasificar el documento")
+            else:
+                messages.success(request, "Vuelve a tener el tipo que le da su extensión")
         else:
             nuevo = form.cleaned_data["tipo"]
             cambia = nuevo != actual.tipo_efectivo or actual.estado == Documento.Estado.ERROR
             fijar_tipo(actual, nuevo, request.user)
-            if cambia:
-                _reanalizar(actual)
+            if cambia and _reanalizar(actual):
                 messages.success(request, "Tipo corregido. Se extraerán los datos de nuevo")
+            elif cambia:
+                messages.success(request, "Tipo corregido")
             else:
                 messages.success(request, "Tipo confirmado")
     solicitud.recalcular_estado()
@@ -414,11 +426,12 @@ def analizar(request, pk):
     d = _documento(request, pk)
     solicitud = d.fichero.envio.solicitud
     with _bloqueado(d) as actual:
-        if actual:
-            _reanalizar(actual)
+        if actual is None:
+            messages.error(request, EN_CURSO)
+        elif _reanalizar(actual):
             messages.success(request, "Se volverá a analizar el documento")
         else:
-            messages.error(request, EN_CURSO)
+            messages.error(request, SIN_ANALIZAR)
     solicitud.recalcular_estado()
     return redirect("revisar", pk)
 
@@ -429,8 +442,7 @@ def analizar_todo(request, numero):
     cuantos = 0
     for d in Documento.objects.filter(fichero__envio__in=solicitud.vigentes()):
         with _bloqueado(d) as actual:
-            if actual:
-                _reanalizar(actual)
+            if actual and _reanalizar(actual):
                 cuantos += 1
     solicitud.recalcular_estado()
     messages.success(request, f"Se volverán a analizar {cuantos} documentos")

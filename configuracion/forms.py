@@ -89,7 +89,7 @@ class ClonarForm(forms.ModelForm):
 class TipoDocumentoForm(forms.ModelForm):
     class Meta:
         model = TipoDocumento
-        fields = ["nombre", "descripcion", "generar_resumen", "pregunta"]
+        fields = ["nombre", "descripcion", "generar_resumen", "pregunta", "extensiones"]
         widgets = {
             "descripcion": forms.Textarea(attrs={"rows": 3}),
             "pregunta": forms.Textarea(attrs={"rows": 2}),

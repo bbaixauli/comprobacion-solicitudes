@@ -7,7 +7,10 @@
 <h1>{{ documento }}</h1>
 <div class="revision">
 <section class="visor" id="visor">
-  {% if paginas %}
+  {% if documento.sin_analizar %}
+  <p>Recibido sin analizar: el tipo se asigna por la extensión del fichero y su contenido no se lee. Revísalo descargándolo.</p>
+  <p><a class="boton" href="{% url 'pdf' documento.fichero.pk %}">Descargar original<span class="oculto"> {{ documento.fichero }}</span></a></p>
+  {% elif paginas %}
   <p>
     Página <select id="visor-pagina" aria-label="Página">{% for n in paginas %}<option value="{{ n }}" data-url="{% url 'pagina' documento.fichero.pk n %}">{{ n }}</option>{% endfor %}</select> de {{ documento.fichero.num_paginas }}
     · <a href="{% url 'texto' documento.fichero.pk %}">Ver texto</a> {% if documento.fichero.num_paginas > 1 %}· <a href="{% url 'separar' documento.fichero.pk %}">Separar documentos</a> {% endif %}· <a href="{% url 'pdf' documento.fichero.pk %}">Descargar original</a>
@@ -56,7 +59,7 @@
     <button class="boton">Guardar correcciones</button>
   </form>
   {% else %}<p>Este documento no tiene campos.</p>{% endif %}
-  <form method="post" action="{% url 'analizar' documento.pk %}">{% csrf_token %}<p><button>Analizar de nuevo</button> Las correcciones se conservan.</p></form>
+  {% if not documento.sin_analizar %}<form method="post" action="{% url 'analizar' documento.pk %}">{% csrf_token %}<p><button>Analizar de nuevo</button> Las correcciones se conservan.</p></form>{% endif %}
   {% endif %}
 </section>
 </div>

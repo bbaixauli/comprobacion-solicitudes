@@ -40,6 +40,7 @@ Catálogo común a todos los expedientes: cambiar los campos de «DNI» afecta a
 - **Descripción**: ayuda al modelo a reconocerlo.
 - **Campos**: la clave, en minúsculas y sin espacios, y el tipo, que decide cómo se valida.
 - **Generar resumen** y **Pregunta**: hasta dos llamadas más al modelo por documento, o varias si es largo.
+- **Extensiones sin analizar**: los ficheros con esa extensión se asignan a este tipo sin leer su contenido, por ejemplo `ite` en «Archivo .ite». Cuentan como documento aportado, aparecen como «Recibido sin analizar» y se revisan descargándolos. Cada extensión puede ser de un solo tipo y no se admiten las que la aplicación ya analiza (PDF, imágenes) ni `zip`. Un `.ite` debe ser realmente un ZIP; si no, queda como «No procesado».
 
 ### Tipos de expediente
 El código son las seis cifras centrales del número y no se puede cambiar. Indica los documentos esperados y si son obligatorios. Clonar crea una copia inactiva.

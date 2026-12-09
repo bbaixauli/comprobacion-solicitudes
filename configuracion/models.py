@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
@@ -89,6 +90,28 @@ def no_reservado(valor):
         raise ValidationError("«Otro» está reservado. Elige otro nombre.")
 
 
+# Las que la aplicación analiza, y los paquetes: no se pueden recibir sin analizar.
+EXTENSIONES_ANALIZADAS = {
+    "pdf", "jpg", "jpeg", "jpe", "png", "tif", "tiff", "webp", "heic", "heif", "zip",
+}  # fmt: skip
+_EXTENSION = re.compile(r"\A[a-z0-9]{1,10}\Z")
+
+
+def lista_extensiones(valor):
+    """«.ITE, bc3» → ["ite", "bc3"]: sin punto, en minúsculas y sin repetir."""
+    return list(dict.fromkeys(e.lstrip(".").lower() for e in re.split(r"[\s,;]+", valor) if e))
+
+
+def validar_extensiones(valor):
+    for e in lista_extensiones(valor):
+        if not _EXTENSION.match(e):
+            raise ValidationError(f"«{e}» no es una extensión. Escribe, por ejemplo, ite.")
+        if e in EXTENSIONES_ANALIZADAS:
+            raise ValidationError(
+                f"Los ficheros .{e} se analizan: no se pueden recibir sin analizar."
+            )
+
+
 class TipoDocumento(models.Model):
     nombre = models.CharField(max_length=200, validators=[no_reservado])
     descripcion = models.TextField(
@@ -105,6 +128,14 @@ class TipoDocumento(models.Model):
         help_text="El modelo de lenguaje la responde con citas, por ejemplo: ¿justifica la "
         "necesidad?",
     )
+    extensiones = models.CharField(
+        "extensiones sin analizar",
+        max_length=200,
+        blank=True,
+        validators=[validar_extensiones],
+        help_text="Los ficheros con estas extensiones se asignan a este tipo sin analizar su "
+        "contenido, por ejemplo: ite. Separadas por espacios.",
+    )
 
     class Meta:
         verbose_name = "tipo de documento"
@@ -120,6 +151,22 @@ class TipoDocumento(models.Model):
 
     def __str__(self):
         return self.nombre
+
+    def clean(self):
+        super().clean()
+        self.extensiones = " ".join(lista_extensiones(self.extensiones))
+        otros = TipoDocumento.objects.exclude(pk=self.pk).exclude(extensiones="")
+        for e in lista_extensiones(self.extensiones):
+            if repetido := next((t for t in otros if e in lista_extensiones(t.extensiones)), None):
+                raise ValidationError(
+                    {"extensiones": f"La extensión {e} ya es de «{repetido}». Quítala de allí."}
+                )
+
+    @classmethod
+    def por_extension(cls):
+        """{extensión: tipo} de los ficheros que se reciben sin analizar."""
+        tipos = cls.objects.exclude(extensiones="")
+        return {e: t for t in tipos for e in lista_extensiones(t.extensiones)}
 
 
 class CampoDocumento(models.Model):

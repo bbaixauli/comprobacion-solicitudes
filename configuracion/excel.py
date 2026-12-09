@@ -53,6 +53,8 @@ class Columna:
     clase: str = "texto"  # texto, codigo, booleano, opcion, entero
     opciones: tuple = ()  # (valor, etiqueta)
     ancho: int = 20
+    # Una columna añadida después: los libros anteriores, sin ella, se siguen importando.
+    opcional: bool = False
 
 
 def _opciones(choices):
@@ -65,6 +67,7 @@ HOJAS = {
         Columna("descripcion", "Descripción", ancho=60),
         Columna("generar_resumen", "Generar resumen", "booleano", ancho=16),
         Columna("pregunta", "Pregunta", ancho=50),
+        Columna("extensiones", "Extensiones sin analizar", ancho=20, opcional=True),
     ),
     CAMPOS: (
         Columna("documento", "Documento", ancho=30),
@@ -125,6 +128,8 @@ TEXTO_INSTRUCCIONES = [
     "• Tipo de campo: " + ", ".join(e for _, e in CampoDocumento.Tipo.choices) + ".",
     "• Conservación: " + ", ".join(e for _, e in TipoExpediente.Conservacion.choices) + ".",
     "• Orden: un número. Si se deja vacío en un elemento nuevo, va al final.",
+    "• Extensiones sin analizar: por ejemplo, ite. Los ficheros con esa extensión se asignan al",
+    "  documento sin leer su contenido. Separadas por espacios; la columna es opcional.",
     "• Un documento que se cita en Campos o en Documentos esperados debe existir ya o estar en",
     "  la hoja Documentos; lo mismo con los expedientes en Documentos esperados.",
 ]
@@ -140,7 +145,7 @@ class ErrorExportacion(Exception):
 def _filas(hoja):
     if hoja == DOCUMENTOS:
         for d in TipoDocumento.objects.order_by("nombre"):
-            yield str(d), [d.nombre, d.descripcion, d.generar_resumen, d.pregunta]
+            yield str(d), [d.nombre, d.descripcion, d.generar_resumen, d.pregunta, d.extensiones]
     elif hoja == CAMPOS:
         campos = CampoDocumento.objects.select_related("tipo_documento")
         for c in campos.order_by("tipo_documento__nombre", "orden", "pk"):
@@ -454,7 +459,7 @@ def _leer(libro):
                 vistas.add(clave)
                 posiciones[i] = por_titulo[clave]
         for c in columnas:
-            if c.titulo.casefold() not in vistas:
+            if c.titulo.casefold() not in vistas and not c.opcional:
                 errores.append(Error(nombre, 1, c.titulo, "Falta la columna."))
         if any(e.hoja == nombre for e in errores):
             continue

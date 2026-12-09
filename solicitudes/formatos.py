@@ -12,6 +12,16 @@ BYTES = 1024
 _HEIF = {b"heic", b"heix", b"heim", b"heis", b"mif1", b"msf1"}
 
 
+# Firma que deben tener los ficheros que se reciben sin analizar, si se conoce. Un .ite es un ZIP.
+FIRMAS = {"ite": (b"PK\x03\x04",)}
+
+
+def encaja(extension, cabecera):
+    """Si el contenido corresponde a la extensión; sin firma conocida, se acepta."""
+    firmas = FIRMAS.get(extension)
+    return firmas is None or cabecera.startswith(firmas)
+
+
 def detectar(cabecera):
     """Formato según los primeros bytes, o cadena vacía si no se admite."""
     if cabecera.startswith(b"\xff\xd8\xff"):

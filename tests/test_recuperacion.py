@@ -212,7 +212,8 @@ def test_todos_los_estados_en_curso_estan_cubiertos():
     for modelo, estados, *_ in recuperacion.EN_CURSO:
         resto = set(modelo.Estado.values) - {str(e) for e in estados}
         assert resto <= {
-            "extraido", "error", "procesado", "no_procesado", "duplicado", "analizado", "listo"
+            "extraido", "error", "procesado", "no_procesado", "sin_analizar", "duplicado",
+            "analizado", "listo",
         }  # fmt: skip
 
 

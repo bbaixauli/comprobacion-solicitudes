@@ -71,7 +71,7 @@ Los errores llevan `error` (código estable) y `mensaje` (texto para personas). 
 Lo que llega por la API se procesa después de lo que suben las personas.
 
 ## Consultar
-`GET /api/v1/envios/<id>/` devuelve los mismos datos, solo de los envíos de ese token. `estado` es `pendiente`, `extraido` o `error`; `ficheros` indica cuántos hay en cada estado, sin nombres ni contenido. Cuando no quedan `pendiente` ni `procesando`, la lectura ha terminado; el análisis puede seguir.
+`GET /api/v1/envios/<id>/` devuelve los mismos datos, solo de los envíos de ese token. `estado` es `pendiente`, `extraido` o `error`; `ficheros` indica cuántos hay en cada estado (`pendiente`, `procesando`, `procesado`, `no_procesado`, `sin_analizar`, `duplicado`, `error`), sin nombres ni contenido. `sin_analizar` son los que se reciben sin leer su contenido por su extensión, como los `.ite`. Cuando no quedan `pendiente` ni `procesando`, la lectura ha terminado; el análisis puede seguir.
 
 ## Enviar una carpeta
 [cliente/enviar_zip.py](../cliente/enviar_zip.py) usa esta API y solo necesita Python 3.9 o posterior:
