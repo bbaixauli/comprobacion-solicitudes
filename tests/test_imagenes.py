@@ -401,7 +401,7 @@ def anterior(crear_fichero, datos):
 
 def test_procesar_una_imagen_anterior(anterior, gestor):
     f = anterior(codificar(documento(), "JPEG"))
-    assert "<button>Procesar</button>" in gestor.get(RUTA).content.decode()
+    assert '<button>Procesar<span class="oculto">' in gestor.get(RUTA).content.decode()
     gestor.post(f"/ficheros/{f.pk}/reintentar/")
     f.refresh_from_db()
     assert (f.estado, f.formato) == ("pendiente", "jpeg")
@@ -413,7 +413,7 @@ def test_procesar_una_imagen_anterior(anterior, gestor):
 @pytest.mark.parametrize("contenido", [b"hola", b""])
 def test_lo_no_admitido_no_se_procesa(anterior, gestor, contenido):
     f = anterior(contenido)
-    assert "Procesar</button>" not in gestor.get(RUTA).content.decode()
+    assert "<button>Procesar<span" not in gestor.get(RUTA).content.decode()
     r = gestor.post(f"/ficheros/{f.pk}/reintentar/", follow=True)
     assert "Solo se pueden reintentar" in r.content.decode()
     assert Fichero.objects.get().estado == "no_procesado"

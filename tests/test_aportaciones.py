@@ -262,14 +262,14 @@ def test_sustituir_con_varios_paquetes(inicial, usuario):
 @pytest.mark.parametrize(
     ("ficheros", "mensaje"),
     [
-        ([subido("a.pdf", b"<html>")], "a.pdf: tipo de fichero no admitido"),
-        ([subido("a.docx", b"PK\x03\x04")], "no admitido"),
-        ([subido("a.exe", b"MZ")], "no admitido"),
-        ([subido("a.pdf", b"")], "no admitido"),
+        ([subido("a.pdf", b"<html>")], "a.pdf: este tipo de fichero no se admite"),
+        ([subido("a.docx", b"PK\x03\x04")], "no se admite"),
+        ([subido("a.exe", b"MZ")], "no se admite"),
+        ([subido("a.pdf", b"")], "no se admite"),
         ([subido("a.zip", b"no")], "a.zip: El fichero no es un ZIP"),
         ([zip_subido({"../a.pdf": PDF})], "rutas no permitidas"),
         ([zip_subido(nombre="2026-001234-000009.zip")], "corresponde a otro expediente"),
-        ([subido("b.pdf", PDF + b"x"), subido("a.exe", b"MZ")], "no admitido"),
+        ([subido("b.pdf", PDF + b"x"), subido("a.exe", b"MZ")], "no se admite"),
         ([zip_subido(), subido("a.zip", b"no")], "no es un ZIP"),
     ],
 )
@@ -301,7 +301,7 @@ def test_varios_que_juntos_superan_el_limite(inicial, gestor):
     LimitesSubida(pk=1, max_zip_mb=1).save()
     sueltos = [subido(f"{n}.pdf", PDF + bytes([n]) * 700_000) for n in range(2)]
     r = gestor.post(RUTA + "aportar/", {"ficheros": sueltos}, follow=True).content.decode()
-    assert "Supera 1 MB" in r and Envio.objects.count() == 1
+    assert "supera el máximo de 1 MB. Divídelo en varios ZIP." in r and Envio.objects.count() == 1
 
 
 def test_tipo_inactivo(inicial, gestor):

@@ -32,14 +32,25 @@ ERRORES_ZIP = (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, Ru
 
 
 class ErrorIngesta(Exception):
-    """El mensaje se muestra al gestor."""
+    """str(e) es el mensaje que devuelve la API y no cambia: lo pueden leer otros programas.
+
+    `en_pantalla` añade cómo resolverlo, para quien sube la documentación.
+    """
+
+    def __init__(self, mensaje, en_pantalla=None):
+        super().__init__(mensaje)
+        self.en_pantalla = en_pantalla or mensaje
 
 
 def numero_expediente(nombre):
     nombre = nombre.replace("\\", "/").rsplit("/", 1)[-1]
     encontrado = NUMERO.match(nombre)
     if not encontrado or not nombre.lower().endswith(".zip") or nombre[encontrado.end()].isalnum():
-        raise ErrorIngesta("El nombre debe empezar por AAAA-TTTTTT-NNNNNN y terminar en .zip")
+        raise ErrorIngesta(
+            "El nombre debe empezar por AAAA-TTTTTT-NNNNNN y terminar en .zip",
+            "El nombre del fichero debe empezar por el número de expediente y terminar en .zip, "
+            "por ejemplo 2026-001234-000001.zip. Cámbiale el nombre y súbelo de nuevo.",
+        )
     return encontrado.group()
 
 
@@ -70,7 +81,10 @@ def revisar_zip(archivo, limites):
         with zipfile.ZipFile(archivo) as z:
             entradas = z.infolist()
     except (zipfile.BadZipFile, zlib.error, ValueError, EOFError, OSError, NotImplementedError):
-        raise ErrorIngesta("El fichero no es un ZIP válido o está dañado") from None
+        raise ErrorIngesta(
+            "El fichero no es un ZIP válido o está dañado",
+            "El fichero no es un ZIP válido o está dañado. Vuelve a crearlo y súbelo de nuevo.",
+        ) from None
     ficheros, vistos, total = [], set(), 0
     for info in entradas:
         ruta = _nombre(info)
@@ -82,27 +96,45 @@ def revisar_zip(archivo, limites):
             or any(unicodedata.category(ch) in ("Cc", "Cs") for ch in ruta)
             or stat.S_ISLNK(info.external_attr >> 16)
         ):
-            raise ErrorIngesta("El ZIP contiene rutas no permitidas")
+            raise ErrorIngesta(
+                "El ZIP contiene rutas no permitidas",
+                "El ZIP contiene rutas no permitidas (absolutas, con «..» o enlaces). Vuelve a "
+                "crearlo desde la carpeta de la documentación.",
+            )
         if info.flag_bits & 0x1:
-            raise ErrorIngesta("El ZIP está cifrado")
+            raise ErrorIngesta(
+                "El ZIP está cifrado", "El ZIP tiene contraseña. Vuelve a crearlo sin contraseña."
+            )
         if ruta.endswith("/"):
             continue
         if partes[0] == "__MACOSX" or partes[-1].lower() in IGNORADOS:
             continue
         ruta = str(PurePosixPath(ruta))
         if len(ruta) > 1024:
-            raise ErrorIngesta("El ZIP contiene rutas demasiado largas")
+            raise ErrorIngesta(
+                "El ZIP contiene rutas demasiado largas",
+                "El ZIP contiene rutas demasiado largas. Acorta los nombres de las carpetas y los "
+                "ficheros y vuelve a crearlo.",
+            )
         if ruta in vistos:
-            raise ErrorIngesta("El ZIP contiene ficheros con el mismo nombre")
+            raise ErrorIngesta(
+                "El ZIP contiene ficheros con el mismo nombre",
+                "El ZIP contiene dos ficheros con el mismo nombre. Cambia el nombre de uno y "
+                "vuelve a crearlo.",
+            )
         vistos.add(ruta)
         total += info.file_size
         ficheros.append((ruta, info))
         if len(ficheros) > limites.max_ficheros:
-            raise ErrorIngesta(f"El ZIP tiene más de {limites.max_ficheros} ficheros")
+            mensaje = f"El ZIP tiene más de {limites.max_ficheros} ficheros"
+            raise ErrorIngesta(mensaje, f"{mensaje}. Divídelo en varios ZIP.")
         if total > limites.max_descomprimido_mb * MB:
-            raise ErrorIngesta(f"El ZIP descomprimido supera {limites.max_descomprimido_mb} MB")
+            mensaje = f"El ZIP descomprimido supera {limites.max_descomprimido_mb} MB"
+            raise ErrorIngesta(mensaje, f"{mensaje}. Divídelo en varios ZIP.")
     if not ficheros:
-        raise ErrorIngesta("El ZIP está vacío")
+        raise ErrorIngesta(
+            "El ZIP está vacío", "El ZIP está vacío. Comprueba que has elegido el fichero correcto."
+        )
     return ficheros
 
 
@@ -110,12 +142,23 @@ def _validar(archivo, numero):
     limites = LimitesSubida.actual()
     archivo.seek(0, 2)
     if archivo.tell() > limites.max_zip_mb * MB:
-        raise ErrorIngesta(f"Supera {limites.max_zip_mb} MB")
+        raise ErrorIngesta(
+            f"Supera {limites.max_zip_mb} MB",
+            f"El ZIP supera el máximo de {limites.max_zip_mb} MB. Divídelo en varios ZIP.",
+        )
     tipo = TipoExpediente.objects.filter(codigo=numero[5:11]).first()
     if tipo is None:
-        raise ErrorIngesta(f"El tipo de expediente {numero[5:11]} no está configurado")
+        raise ErrorIngesta(
+            f"El tipo de expediente {numero[5:11]} no está configurado",
+            f"El tipo de expediente {numero[5:11]} no está configurado. Comprueba el número del "
+            "expediente o pide a quien administre la aplicación que dé de alta el tipo.",
+        )
     if not tipo.activo:
-        raise ErrorIngesta(f"El tipo de expediente {numero[5:11]} no está activo")
+        raise ErrorIngesta(
+            f"El tipo de expediente {numero[5:11]} no está activo",
+            f"El tipo de expediente {numero[5:11]} no está activo. Comprueba el número del "
+            "expediente o pide a quien administre la aplicación que active el tipo.",
+        )
     archivo.seek(0)
     revisar_zip(archivo, limites)
 
@@ -248,12 +291,20 @@ def aportar(solicitud, subidos, usuario, sustituye=False):
     for subido in sueltos:
         subido.seek(0)
         if not formatos.detectar(subido.read(formatos.BYTES)):
-            raise ErrorIngesta(f"{subido.name}: tipo de fichero no admitido")
+            raise ErrorIngesta(
+                f"{subido.name}: tipo de fichero no admitido",
+                f"{subido.name}: este tipo de fichero no se admite. Envía PDF, imágenes (JPEG, "
+                "PNG, TIFF, WebP o HEIF) o un ZIP.",
+            )
     for subido in subidos:
         if _es_zip(subido):
             otro = NUMERO.match(subido.name)
             if otro and otro.group() != numero:
-                raise ErrorIngesta(f"{subido.name}: corresponde a otro expediente")
+                raise ErrorIngesta(
+                    f"{subido.name}: corresponde a otro expediente",
+                    f"{subido.name}: corresponde a otro expediente. Añádelo en la solicitud de "
+                    "ese expediente.",
+                )
             paquetes.append((subido, subido.name))
     with NamedTemporaryFile() as temporal:
         if sueltos:
@@ -263,7 +314,7 @@ def aportar(solicitud, subidos, usuario, sustituye=False):
             try:
                 _validar(archivo, numero)
             except ErrorIngesta as e:
-                raise ErrorIngesta(f"{nombre}: {e}") from e
+                raise ErrorIngesta(f"{nombre}: {e}", f"{nombre}: {e.en_pantalla}") from e
         # Solo la primera sustituye: las demás de esta misma subida se suman a ella.
         return [
             ingestar_zip(archivo, nombre, usuario, sustituye and n == 0, numero)
@@ -306,7 +357,10 @@ def _extraer_uno(z, info, fichero, restante):
                 escrito += len(bloque)
                 # El tamaño declarado en el índice puede ser falso.
                 if escrito > restante:
-                    raise ErrorIngesta("El ZIP descomprimido supera el límite")
+                    raise ErrorIngesta(
+                        "El ZIP descomprimido supera el límite",
+                        "El ZIP descomprimido supera el límite. Divídelo en varios ZIP.",
+                    )
                 h.update(bloque)
                 temporal.write(bloque)
         temporal.seek(0)
