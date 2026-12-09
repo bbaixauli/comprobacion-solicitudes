@@ -5,17 +5,18 @@
 <h1>Auditoría</h1>
 <form method="get" class="filtro">
   {% for c in filtro %}<label>{{ c.label }} {{ c }}{{ c.errors }}</label>{% endfor %}
+  {% include "_conservar.html" %}
   <button>Filtrar</button>
 </form>
 <div class="tabla" tabindex="0" role="region" aria-label="Eventos"><table>
   <caption class="oculto">Eventos</caption>
-  <thead><tr><th scope="col">Fecha</th><th scope="col">Usuario</th><th scope="col">IP</th><th scope="col">Acción</th><th scope="col">Expediente</th><th scope="col">Objeto</th><th scope="col">Detalle</th></tr></thead>
+  <thead><tr>{% include "_cabecera.html" %}</tr></thead>
   <tbody>
-  {% for e in pagina %}<tr>
+  {% for e in listado %}<tr>
     <td>{{ e.fecha|date:"d/m/Y H:i:s" }}</td><td>{{ e.nombre|default:"(aplicación o desconocido)" }}</td><td>{{ e.ip|default_if_none:"" }}</td>
     <td>{{ e.accion }}</td><td>{{ e.expediente }}</td><td>{{ e.objeto }}</td><td>{{ e.detalle }}</td>
   </tr>{% empty %}<tr><td colspan="7">No hay eventos.</td></tr>{% endfor %}
   </tbody>
 </table></div>
-{% include "solicitudes/_paginas.html" %}
+{% include "_paginacion.html" %}
 {% endblock %}

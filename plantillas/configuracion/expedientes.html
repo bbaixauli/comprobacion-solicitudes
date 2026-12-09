@@ -8,9 +8,9 @@
 <form method="get" action="{% url 'expedientes_borrar' %}">
 <div class="tabla" tabindex="0" role="region" aria-label="Tipos de expediente"><table>
   <caption class="oculto">Tipos de expediente</caption>
-  <thead><tr><th scope="col"><input type="checkbox" data-todos hidden aria-label="Seleccionar todos"></th><th scope="col">Código</th><th scope="col">Nombre</th><th scope="col" class="num">Documentos</th><th scope="col">Prompt</th><th scope="col">Estado</th><th scope="col"></th></tr></thead>
+  <thead><tr><th scope="col"><input type="checkbox" data-todos hidden aria-label="Seleccionar todos"></th>{% include "_cabecera.html" %}<th scope="col"><span class="oculto">Acciones</span></th></tr></thead>
   <tbody>
-  {% for t in tipos %}<tr>
+  {% for t in listado %}<tr>
     <td><input type="checkbox" name="id" value="{{ t.pk }}" aria-label="Seleccionar {{ t }}"></td>
     <td>{{ t.codigo }}</td><td><a href="{% url 'expediente' t.pk %}">{{ t.nombre }}</a></td>
     <td class="num">{{ t.num_documentos }}</td><td>{{ t.prompt_informe|yesno:"Sí,Sin definir" }}</td>
@@ -19,7 +19,8 @@
   </tr>{% empty %}<tr><td colspan="7">Todavía no hay tipos de expediente.</td></tr>{% endfor %}
   </tbody>
 </table></div>
-{% if tipos %}<p><button>Borrar seleccionados</button></p>{% endif %}
+{% if listado %}<p><button>Borrar seleccionados</button></p>{% endif %}
 </form>
+{% include "_paginacion.html" %}
 <script src="{% static 'seleccion.js' %}" defer></script>
 {% endblock %}

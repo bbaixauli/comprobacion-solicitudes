@@ -9,6 +9,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
 from auditoria.registro import registrar
+from config.listados import Columna, Listado
 from config.tls import CANoValida
 from cuentas.permisos import solo_admin
 
@@ -118,11 +119,26 @@ def administracion(request):
 # --- Tipos de expediente
 
 
+COLUMNAS_EXPEDIENTES = [
+    Columna("codigo", "Código", ("codigo",)),
+    Columna("nombre", "Nombre", ("nombre",)),
+    Columna("documentos", "Documentos", ("num_documentos",), "num"),
+    Columna("prompt", "Prompt"),
+    Columna("estado", "Estado", ("activo",)),
+]
+COLUMNAS_DOCUMENTOS = [
+    Columna("nombre", "Nombre", ("nombre",)),
+    Columna("campos", "Campos", ("num_campos",), "num"),
+    Columna("usos", "Expedientes que lo usan", ("num_usos",), "num"),
+]
+
+
 @solo_admin
 @require_safe
 def expedientes(request):
     tipos = TipoExpediente.objects.annotate(num_documentos=Count("esperados"))
-    return render(request, "configuracion/expedientes.html", {"tipos": tipos})
+    listado = Listado(request, tipos, COLUMNAS_EXPEDIENTES, "codigo")
+    return render(request, "configuracion/expedientes.html", {"listado": listado})
 
 
 @solo_admin
@@ -185,7 +201,8 @@ def documentos(request):
     tipos = TipoDocumento.objects.annotate(
         num_campos=Count("campos", distinct=True), num_usos=Count("esperados", distinct=True)
     )
-    return render(request, "configuracion/documentos.html", {"tipos": tipos})
+    listado = Listado(request, tipos, COLUMNAS_DOCUMENTOS, "nombre")
+    return render(request, "configuracion/documentos.html", {"listado": listado})
 
 
 @solo_admin

@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from auditoria.registro import registrar
+from config.listados import Columna, Listado
 from configuracion.models import LimitesSubida
 from cuentas.permisos import solo_admin
 from solicitudes.ingesta import ErrorIngesta, ingestar_zip, numero_expediente
@@ -120,6 +121,19 @@ def envio(request, pk):
 # --- Administración
 
 
+COLUMNAS = [
+    Columna("nombre", "Nombre", ("nombre",)),
+    Columna("inicio", "Empieza por"),
+    Columna("estado", "Estado"),
+    Columna("caduca", "Caduca", ("caduca",)),
+    Columna("sustituir", "Puede sustituir"),
+    Columna("tipos", "Tipos"),
+    Columna("redes", "Direcciones"),
+    Columna("uso", "Último uso"),
+    Columna("acciones", "Acciones"),
+]
+
+
 @solo_admin
 @require_http_methods(["GET", "POST"])
 def tokens(request):
@@ -130,11 +144,8 @@ def tokens(request):
             form.save()
             messages.success(request, "Configuración guardada")
             return redirect("tokens")
-    return render(
-        request,
-        "api/tokens.html",
-        {"form": form, "tokens": TokenAPI.objects.prefetch_related("tipos")},
-    )
+    listado = Listado(request, TokenAPI.objects.prefetch_related("tipos"), COLUMNAS, "nombre")
+    return render(request, "api/tokens.html", {"form": form, "listado": listado})
 
 
 @solo_admin

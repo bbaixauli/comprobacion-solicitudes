@@ -102,10 +102,10 @@ def test_filtros_y_paginacion(gestor, tipo):
         Solicitud.objects.create(numero=f"2026-001234-{i:06}")
     Solicitud.objects.create(numero="2025-000002-000001", estado="error")
     r = gestor.get("/")
-    assert len(r.context["pagina"]) == 50
-    assert len(gestor.get("/", {"pagina": 2}).context["pagina"]) == 6
+    assert len(r.context["listado"]) == 25
+    assert len(gestor.get("/", {"pagina": 3}).context["listado"]) == 6
     for filtro in ({"numero": "2025-"}, {"tipo": "000002"}, {"estado": "error"}):
-        assert [s.numero for s in gestor.get("/", filtro).context["pagina"]] == [
+        assert [s.numero for s in gestor.get("/", filtro).context["listado"]] == [
             "2025-000002-000001"
         ]
     assert gestor.get("/", {"pagina": "x", "estado": "raro"}).status_code == 200

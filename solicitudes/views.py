@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from config.listados import Columna, Listado
 from operacion.conservacion import vence
 
 from . import formatos, informes, ocr, separacion
@@ -29,6 +30,13 @@ from .revision import (
 from .revision import corregir_campos as guardar_campos
 from .tasks import analizar_documento, generar_informe, preparar_analisis, procesar_fichero
 
+COLUMNAS_SOLICITUDES = [
+    Columna("numero", "Expediente", ("numero",)),
+    Columna("tipo", "Tipo", ("tipo__nombre",)),
+    Columna("estado", "Estado"),
+    Columna("creada", "Creada", ("creada",)),
+]
+
 
 @require_safe
 def inicio(request):
@@ -42,14 +50,8 @@ def inicio(request):
             solicitudes = solicitudes.filter(tipo=datos["tipo"])
         if datos["estado"]:
             solicitudes = solicitudes.filter(estado=datos["estado"])
-    pagina = Paginator(solicitudes, 50).get_page(request.GET.get("pagina"))
-    parametros = request.GET.copy()
-    parametros.pop("pagina", None)
-    return render(
-        request,
-        "solicitudes/inicio.html",
-        {"pagina": pagina, "filtro": filtro, "parametros": parametros.urlencode()},
-    )
+    listado = Listado(request, solicitudes, COLUMNAS_SOLICITUDES, "-creada")
+    return render(request, "solicitudes/inicio.html", {"listado": listado, "filtro": filtro})
 
 
 @require_http_methods(["GET", "POST"])

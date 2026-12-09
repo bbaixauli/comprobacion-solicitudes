@@ -54,6 +54,7 @@ Dos pruebas obligan a completar listas al añadir una URL: la matriz de permisos
 - **Registros**: sin documentos, secretos ni lo que escribe una persona al entrar.
 - **Plantillas**: sin código ni estilos en línea; la política de seguridad los bloquea.
 - **Estilos**: siguen el manual de estilos para aplicaciones internas. En `estaticos/estilo.css` solo se usan los tokens (`var(--color-…)`, `var(--fuente)`), nunca colores literales. Cada página define `{% block titulo %}` y tiene un único `<h1>`; cada tabla, `<caption>` y `scope` en las cabeceras. Las pruebas de `tests/test_estructura.py` y `tests/test_accesibilidad.py` (axe-core) lo comprueban en todas las pantallas.
+- **Listados**: paginan y ordenan con `config/listados.py`. La vista declara sus columnas (`Columna(clave, título, campos de orden)`) y la plantilla incluye `_cabecera.html` en el `<thead>`, `_paginacion.html` debajo de la tabla y `_conservar.html` dentro del formulario de filtro, que va encima de la tabla. Solo se ordena por las columnas declaradas.
 - **Formularios**: `{{ form.as_p }}` usa las plantillas de `plantillas/django/forms/`, que marcan los campos obligatorios y añaden el resumen de errores. No hace falta repetirlo en cada formulario.
 
 ## Medir la calidad

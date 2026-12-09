@@ -197,7 +197,7 @@ def test_pantalla_y_filtros(admin, crear_usuario):
     for filtro in (
         {"expediente": "001234"}, {"accion": "VER SOL"}, {"hasta": ayer, "usuario": "AN"}
     ):  # fmt: skip
-        pagina = admin.get("/admin/auditoria/", filtro).context["pagina"]
+        pagina = admin.get("/admin/auditoria/", filtro).context["listado"]
         assert [e.accion for e in pagina] == ["ver solicitud"]
     assert admin.get("/admin/auditoria/", {"desde": "x", "pagina": "x"}).status_code == 200
 

@@ -5,17 +5,18 @@
 <p><a class="boton" href="{% url 'subir' %}">Subir ZIP</a></p>
 <form method="get" class="filtro">
   {% for c in filtro %}<label>{{ c.label }} {{ c }}</label>{% endfor %}
+  {% include "_conservar.html" %}
   <button>Filtrar</button>
 </form>
 <div class="tabla" tabindex="0" role="region" aria-label="Solicitudes"><table>
   <caption class="oculto">Solicitudes</caption>
-  <thead><tr><th scope="col">Expediente</th><th scope="col">Tipo</th><th scope="col">Estado</th><th scope="col">Creada</th></tr></thead>
+  <thead><tr>{% include "_cabecera.html" %}</tr></thead>
   <tbody>
-  {% for s in pagina %}<tr>
+  {% for s in listado %}<tr>
     <td><a href="{% url 'detalle' s.numero %}">{{ s.numero }}</a></td><td>{{ s.tipo.nombre }}</td>
     <td>{{ s.get_estado_display }}</td><td>{{ s.creada|date:"d/m/Y H:i" }}</td>
   </tr>{% empty %}<tr><td colspan="4">No hay solicitudes.</td></tr>{% endfor %}
   </tbody>
 </table></div>
-{% include "solicitudes/_paginas.html" %}
+{% include "_paginacion.html" %}
 {% endblock %}

@@ -7,8 +7,8 @@
 <p><a class="boton" href="{% url 'token_nuevo' %}">Nuevo token</a></p>
 <div class="tabla" tabindex="0" role="region" aria-label="Tokens"><table>
   <caption class="oculto">Tokens</caption>
-  <thead><tr><th scope="col">Nombre</th><th scope="col">Empieza por</th><th scope="col">Estado</th><th scope="col">Caduca</th><th scope="col">Puede sustituir</th><th scope="col">Tipos</th><th scope="col">Direcciones</th><th scope="col">Último uso</th><th scope="col"></th></tr></thead>
-  <tbody>{% for t in tokens %}<tr>
+  <thead><tr>{% include "_cabecera.html" %}</tr></thead>
+  <tbody>{% for t in listado %}<tr>
     <td>{{ t.nombre }}</td><td>{{ t.inicio }}…</td>
     <td>{% if t.revocado %}Revocado el {{ t.revocado|date:"d/m/Y" }}{% elif t.caducado %}Caducado{% else %}Vigente{% endif %}</td>
     <td>{{ t.caduca|date:"d/m/Y" }}</td><td>{{ t.puede_sustituir|yesno:"Sí,No" }}</td>
@@ -18,6 +18,7 @@
     <td>{% if not t.revocado %}<form method="post" action="{% url 'token_revocar' t.pk %}">{% csrf_token %}<button class="peligro">Revocar</button></form>{% endif %}</td>
   </tr>{% empty %}<tr><td colspan="9">No hay tokens.</td></tr>{% endfor %}</tbody>
 </table></div>
+{% include "_paginacion.html" %}
 <h2>Configuración</h2>
 <form method="post" class="ficha">{% csrf_token %}
   {{ form.as_p }}

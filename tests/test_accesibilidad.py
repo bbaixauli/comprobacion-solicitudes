@@ -1,5 +1,7 @@
 """Accesibilidad con axe-core en el navegador (manual de estilos, §5.4 y §8.6)."""
 
+import os
+
 import pytest
 from axe_playwright_python.sync_playwright import Axe
 from playwright.sync_api import expect
@@ -122,3 +124,34 @@ def test_vista_previa_de_la_apariencia(pagina):  # noqa: F811
     pagina.wait_for_selector("text=Apariencia guardada")
     # La hoja del tema puede llegar después del texto: expect reintenta.
     expect(pagina.locator("header.cabecera")).to_have_css("background-color", "rgb(152, 0, 70)")
+
+
+def test_listado_paginado_y_ordenado(pagina):  # noqa: F811
+    from configuracion.models import TipoExpediente
+    from solicitudes.models import Solicitud
+
+    tipo = TipoExpediente.objects.create(codigo="001234", nombre="Ayuda")
+    for i in range(130):
+        Solicitud.objects.create(numero=f"2026-001234-{i:06}", tipo=tipo)
+    pagina.goto("/?pagina=3")
+    pagina.click("th >> text=Expediente")
+    cabecera = pagina.locator("th[aria-sort]")
+    expect(cabecera).to_have_attribute("aria-sort", "ascending")
+    expect(pagina.locator(".paginacion p")).to_have_text("Mostrando 1–25 de 130")
+    pagina.click("th >> text=Expediente")
+    expect(cabecera).to_have_attribute("aria-sort", "descending")
+    expect(pagina.locator("tbody tr").first).to_contain_text("2026-001234-000129")
+    pagina.select_option("#por-pagina", "10")
+    pagina.click("button:text-is('Aplicar')")
+    expect(pagina.locator(".paginacion p")).to_have_text("Mostrando 1–10 de 130")
+    pagina.get_by_role("link", name="Siguiente página").click()
+    expect(pagina.locator(".paginacion p")).to_have_text("Mostrando 11–20 de 130")
+    expect(pagina.locator(".paginacion [aria-current=page]")).to_have_text("Página 2")
+    # El orden sigue siendo el elegido.
+    expect(pagina.locator("tbody tr").first).to_contain_text("2026-001234-000119")
+    assert incidencias(pagina) == []
+    pagina.set_viewport_size({"width": 320, "height": 640})
+    assert not pagina.evaluate("document.documentElement.scrollWidth > window.innerWidth")
+    if os.environ.get("CAPTURA"):
+        pagina.set_viewport_size({"width": 1280, "height": 900})
+        pagina.screenshot(path=os.environ["CAPTURA"], full_page=True)

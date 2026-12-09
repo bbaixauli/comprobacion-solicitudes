@@ -1,8 +1,8 @@
 from django import forms
-from django.core.paginator import Paginator
 from django.shortcuts import render
 from django.views.decorators.http import require_safe
 
+from config.listados import Columna, Listado
 from cuentas.permisos import solo_admin
 
 from .models import Evento
@@ -14,6 +14,17 @@ class FiltroForm(forms.Form):
     accion = forms.CharField(label="Acción", required=False)
     desde = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
     hasta = forms.DateField(required=False, widget=forms.DateInput(attrs={"type": "date"}))
+
+
+COLUMNAS = [
+    Columna("fecha", "Fecha", ("fecha",)),
+    Columna("usuario", "Usuario", ("nombre",)),
+    Columna("ip", "IP"),
+    Columna("accion", "Acción", ("accion",)),
+    Columna("expediente", "Expediente", ("expediente",)),
+    Columna("objeto", "Objeto"),
+    Columna("detalle", "Detalle"),
+]
 
 
 @solo_admin
@@ -30,11 +41,5 @@ def auditoria(request):
         ):  # fmt: skip
             if d[campo]:
                 eventos = eventos.filter(**{busqueda: d[campo]})
-    pagina = Paginator(eventos, 100).get_page(request.GET.get("pagina"))
-    parametros = request.GET.copy()
-    parametros.pop("pagina", None)
-    return render(
-        request,
-        "auditoria/auditoria.html",
-        {"pagina": pagina, "filtro": filtro, "parametros": parametros.urlencode()},
-    )
+    listado = Listado(request, eventos, COLUMNAS, "-fecha")
+    return render(request, "auditoria/auditoria.html", {"listado": listado, "filtro": filtro})

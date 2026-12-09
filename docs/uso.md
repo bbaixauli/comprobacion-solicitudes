@@ -1,5 +1,7 @@
 # Uso
 
+Los listados muestran 25 filas por página; debajo de la tabla se puede elegir 10, 25, 50 o 100. Pulsando el título de una columna se ordena por ella, y pulsándolo otra vez se invierte el orden. Los filtros conservan el orden y el número de filas elegidos.
+
 ## Gestores
 
 ### Subir documentación
