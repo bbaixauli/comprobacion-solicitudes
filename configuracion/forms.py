@@ -1,10 +1,17 @@
+import base64
+import json
+
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.serialization import pkcs12
 from django import forms
 
+from cuentas.cifrado import ErrorCifrado
 from cuentas.secretos import FormularioConSecreto
 
 from . import plantilla
 from .models import (
     CampoDocumento,
+    ConfigAfirma,
     ConfigLLM,
     DocumentoEsperado,
     LimitesSubida,
@@ -94,6 +101,84 @@ class TipoDocumentoForm(forms.ModelForm):
             "descripcion": forms.Textarea(attrs={"rows": 3}),
             "pregunta": forms.Textarea(attrs={"rows": 2}),
         }
+
+
+class ConfigAfirmaForm(FormularioConSecreto):
+    DESTINO = {
+        "url", "ca_pem", "ca_sistema", "tls_estricto", "proxy_modo", "proxy_url",
+        "autenticacion", "usuario",
+    }  # fmt: skip
+    MAX_CERTIFICADO = 64 * 1024
+
+    certificado = forms.FileField(
+        label="Certificado de la aplicación (PKCS#12: .p12 o .pfx)",
+        required=False,
+        help_text="Solo con certificado. Vacío: se conserva el actual.",
+    )
+
+    class Meta:
+        model = ConfigAfirma
+        fields = [
+            "activo", "url", "id_aplicacion", "autenticacion", "usuario", "tipo_contrasena",
+            "parametro", "ca_pem", "ca_sistema", "tls_estricto", "proxy_modo", "proxy_url",
+            "tiempo_maximo",
+        ]  # fmt: skip
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["clave"].label = "Contraseña de la cuenta o del certificado"
+
+    def _guardado(self):
+        """PKCS#12 y contraseña guardados, si la configuración actual es con certificado."""
+        if (
+            self.instance.clave_cifrada
+            and self.instance.autenticacion == ConfigAfirma.Autenticacion.CERTIFICADO
+        ):
+            try:
+                datos = json.loads(self.instance.clave)
+                return base64.b64decode(datos["pkcs12"]), datos["clave"]
+            except (ValueError, KeyError, TypeError, ErrorCifrado):
+                pass
+        return None, ""
+
+    def clean(self):
+        datos = super().clean()
+        if "diagnosticar" in self.data:
+            return datos
+        if datos.get("autenticacion") != ConfigAfirma.Autenticacion.CERTIFICADO:
+            return datos
+        guardado, contrasena = self._guardado()
+        fichero = datos.get("certificado")
+        contenido = fichero.read(self.MAX_CERTIFICADO + 1) if fichero else guardado
+        contrasena = datos.get("clave") or contrasena
+        if not contenido:
+            self.add_error("certificado", "Sube el certificado de la aplicación.")
+        elif len(contenido) > self.MAX_CERTIFICADO:
+            self.add_error("certificado", "El certificado no puede superar 64 KB.")
+        else:
+            try:
+                clave, cert, _ = pkcs12.load_key_and_certificates(
+                    contenido, contrasena.encode() or None
+                )
+            except ValueError:
+                self.add_error(
+                    "certificado", "No se puede abrir el certificado con esa contraseña."
+                )
+            else:
+                if cert is None or not isinstance(clave, rsa.RSAPrivateKey):
+                    self.add_error(
+                        "certificado", "Debe contener el certificado y su clave privada RSA."
+                    )
+                else:
+                    self._secreto = json.dumps(
+                        {"pkcs12": base64.b64encode(contenido).decode(), "clave": contrasena}
+                    )
+        return datos
+
+    def _post_clean(self):
+        super()._post_clean()
+        if secreto := getattr(self, "_secreto", None):
+            self.instance.clave = secreto
 
 
 class ConfigLLMForm(FormularioConSecreto):

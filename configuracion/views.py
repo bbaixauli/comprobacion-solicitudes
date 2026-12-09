@@ -13,10 +13,11 @@ from config.listados import Columna, Listado
 from config.tls import CANoValida
 from cuentas.permisos import solo_admin
 
-from . import excel, llm
+from . import afirma, excel, llm
 from .forms import (
     CamposFormSet,
     ClonarForm,
+    ConfigAfirmaForm,
     ConfigLLMForm,
     EsperadosFormSet,
     ImportarForm,
@@ -24,7 +25,7 @@ from .forms import (
     TipoDocumentoForm,
     TipoExpedienteForm,
 )
-from .models import ConfigLLM, LimitesSubida, TipoDocumento, TipoExpediente
+from .models import ConfigAfirma, ConfigLLM, LimitesSubida, TipoDocumento, TipoExpediente
 
 log = logging.getLogger(__name__)
 formulario = require_http_methods(["GET", "POST"])
@@ -359,6 +360,40 @@ def config_llm(request):
         {
             "form": form,
             "titulo": "Modelo de lenguaje (LLM)",
+            "boton": "Guardar conexión",
+            "probar": True,
+            "diagnostico": diagnostico,
+        },
+    )
+
+
+@solo_admin
+@formulario
+def config_afirma(request):
+    diagnostico = None
+    actual = ConfigAfirma.actual()
+    form = ConfigAfirmaForm(request.POST or None, request.FILES or None, instance=actual)
+    if request.method == "POST" and form.is_valid():
+        if "diagnosticar" in request.POST:
+            try:
+                diagnostico = afirma.diagnosticar(form.instance)
+            except CANoValida as e:
+                messages.error(request, str(e))
+        elif "probar" in request.POST:
+            try:
+                messages.success(request, afirma.probar(form.instance))
+            except afirma.AfirmaNoDisponible as e:
+                messages.error(request, str(e))
+        else:
+            _registrar(request, "Guardado", form.save())
+            messages.success(request, "Configuración guardada")
+            return redirect("config_afirma")
+    return render(
+        request,
+        "configuracion/simple.html",
+        {
+            "form": form,
+            "titulo": "Validación de firmas (@firma)",
             "boton": "Guardar conexión",
             "probar": True,
             "diagnostico": diagnostico,

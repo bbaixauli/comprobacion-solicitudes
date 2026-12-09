@@ -2,7 +2,7 @@
 {% block titulo %}{{ titulo }}{% endblock %}
 {% block contenido %}
 <h1>{{ titulo }}</h1>
-<form method="post" class="ficha" autocomplete="off">{% csrf_token %}
+<form method="post" class="ficha" autocomplete="off"{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}
   {{ form.as_p }}
   <button class="boton" name="guardar">{{ boton }}</button>
   {% if probar %}<button name="probar">Probar conexión</button>

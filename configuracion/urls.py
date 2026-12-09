@@ -19,5 +19,6 @@ urlpatterns = [
     path("excel/plantilla/", views.excel_plantilla, name="excel_plantilla"),
     path("excel/importar/", views.excel_importar, name="excel_importar"),
     path("llm/", views.config_llm, name="config_llm"),
+    path("afirma/", views.config_afirma, name="config_afirma"),
     path("limites/", views.limites, name="limites"),
 ]

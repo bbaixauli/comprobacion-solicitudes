@@ -56,6 +56,7 @@ docker compose exec web python manage.py purgar
 | `purgar [--simular]` | Borrar lo vencido |
 | `evaluar CARPETA` | Medir la calidad del análisis |
 | `comprobar_firmas [--todos]` | Comprobar las firmas electrónicas de los PDF recibidos antes de la versión que las comprueba; con `--todos`, también las ya comprobadas. Los informes de esos expedientes pasan a «desactualizados»: hay información nueva |
+| `validar_firmas [--todos]` | Validar con @firma las firmas que aún no tienen resultado (por ejemplo, las recibidas antes de activarlo o las que quedaron pendientes porque @firma no respondía); con `--todos`, también las ya validadas |
 
 ## Rendimiento
 Medido en un equipo de 16 núcleos, con páginas escaneadas densas, LLM simulado y 20 personas consultando durante la carga: 1 página por segundo con `WORKER_CONCURRENCIA=2` y 2,6 con 8. Las consultas tardaron 0,10 s de mediana y 0,22 s en el percentil 95. Con un LLM real, su velocidad suele ser el límite.

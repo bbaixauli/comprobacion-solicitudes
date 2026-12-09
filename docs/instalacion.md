@@ -75,6 +75,18 @@ Hacen falta el servidor, una cuenta de solo lectura, el DN base y los DN de los 
 - El rol se lee al entrar: un cambio de grupo tarda como máximo 8 horas.
 - Un dominio y un servidor.
 
+## Validación de firmas con @firma (opcional)
+Sin configurar, la aplicación comprueba en local que cada firma de los PDF está íntegra y quién la hizo, pero no si el prestador es de confianza ni si el certificado estaba revocado. Para eso, en **Administración → Validación de firmas (@firma)**:
+- **Dirección de los servicios**, por ejemplo `https://servidor/afirmaws/services/`, distinta en pruebas y en producción. Se usa el servicio `DSSAfirmaVerify`.
+- **Identificador de aplicación** y **autenticación** del alta:
+  - **Usuario y contraseña** (UsernameToken), con la contraseña en resumen o en texto.
+  - **Certificado de la aplicación** (BinarySecurityToken): un PKCS#12 (`.p12` o `.pfx`) con clave RSA y su contraseña.
+  - Ambos se guardan cifrados y no se vuelven a mostrar.
+- **Parámetro de la petición**: `dssXML` salvo que el WSDL del alta diga otro.
+- La autoridad de certificación, el proxy y «Diagnosticar» funcionan como en el modelo de lenguaje. **Probar conexión** envía a @firma una firma de prueba hecha al momento, sin datos de ningún expediente.
+
+Solo se envía a @firma **la firma y la huella de lo firmado, nunca el documento**. La validación se hace en la cola `llm`, así que `worker-llm` necesita acceso a @firma, normalmente por la Red SARA.
+
 ## Actualizar
 Haz una [copia](operacion.md#copias) y después:
 ```sh

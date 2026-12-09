@@ -26,6 +26,8 @@ ACCIONES = {
     "documento_borrar": (None, "borrar tipo de documento"),
     "excel_exportar": ("exportar configuración", None),
     "config_llm": (None, "configurar LLM"),
+    "config_afirma": (None, "configurar @firma"),
+    "validar_firmas": (None, "validar firmas con @firma"),
     "apariencia": (None, "configurar apariencia"),
     "apariencia_restablecer": (None, "restablecer apariencia"),
     "limites": (None, "configurar límites"),

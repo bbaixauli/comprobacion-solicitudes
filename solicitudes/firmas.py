@@ -189,10 +189,70 @@ def describir(firma):
             avisos.append(f"Después de firmar se hicieron cambios: {cambio}")
     if firma["integra"] and not firma["certificado_vigente"]:
         avisos.append("El certificado no estaba vigente en la fecha de la firma")
+    _afirma(firma.get("afirma"), datos, avisos)
     return {"titulo": titulo, "datos": datos, "avisos": avisos}
+
+
+def _afirma(resultado, datos, avisos):
+    """Lo que dice @firma de la confianza y la revocación (#54). Un rechazo es una alerta."""
+    if not resultado:
+        return
+    mensaje = resultado.get("mensaje", "")
+    estado = resultado.get("estado")
+    if estado == "valida":
+        datos.append("validada con @firma: prestador de confianza y certificado no revocado")
+    elif estado == "no_valida":
+        avisos.append(f"@firma no la considera válida: {mensaje}")
+    elif estado == "indeterminada":
+        avisos.append(f"@firma no ha podido determinar si es válida: {mensaje}")
+    elif estado == "pendiente":
+        datos.append("pendiente de validar con @firma")
+    else:
+        avisos.append(f"No se ha podido validar con @firma: {mensaje}")
 
 
 def en_una_linea(firma):
     """Para el prompt del informe: una línea con lo que consta."""
     d = describir(firma)
-    return "; ".join([d["titulo"], *d["datos"], *d["avisos"], "confianza no verificada"])
+    verificada = (firma.get("afirma") or {}).get("estado") in ("valida", "no_valida")
+    confianza = [] if verificada else ["confianza no verificada"]
+    return "; ".join([d["titulo"], *d["datos"], *d["avisos"], *confianza])
+
+
+# --- Para validar con @firma (#54): solo la firma y la huella de lo firmado, no el documento
+
+MAX_CMS = 1024 * 1024
+ALGORITMOS = {
+    "sha1": "http://www.w3.org/2000/09/xmldsig#sha1",
+    "sha256": "http://www.w3.org/2001/04/xmlenc#sha256",
+    "sha384": "http://www.w3.org/2001/04/xmldsig-more#sha384",
+    "sha512": "http://www.w3.org/2001/04/xmlenc#sha512",
+}
+
+
+def para_validar(ruta):
+    """Por cada firma: su CMS y la huella de los bytes que firma, en base64."""
+    import base64
+
+    from pyhanko.pdf_utils.reader import PdfFileReader
+
+    logging.disable(logging.CRITICAL)
+    with open(ruta, "rb") as f:
+        lector = PdfFileReader(io.BytesIO(f.read()), strict=False)
+        resultado = []
+        for firma in lector.embedded_signatures:
+            elemento = {"campo": str(firma.field_name or "")[:200]}
+            try:
+                cms = bytes(firma.pkcs7_content)
+                algoritmo = firma.md_algorithm
+                if len(cms) > MAX_CMS or algoritmo not in ALGORITMOS:
+                    raise ValueError(algoritmo)
+                elemento |= {
+                    "cms": base64.b64encode(cms).decode(),
+                    "algoritmo": ALGORITMOS[algoritmo],
+                    "huella": base64.b64encode(firma.compute_digest()).decode(),
+                }
+            except Exception:  # noqa: BLE001 — una firma rota no impide validar las demás
+                elemento["error"] = "La firma está dañada o usa un algoritmo no admitido"
+            resultado.append(elemento)
+        return resultado
