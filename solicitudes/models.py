@@ -8,7 +8,8 @@ from django.db.models.functions import Substr
 
 from .formatos import BYTES, detectar
 
-PATRON_NUMERO = r"^[0-9]{4}-[0-9]{6}-[0-9]{6}$"
+# AAAA-TTTTTT-NNNNNN: año, código del tipo (letras, cifras o _) y número.
+PATRON_NUMERO = r"^[0-9]{4}-[A-Z0-9_]{6}-[0-9]{6}$"
 PATRON_SHA256 = r"^[0-9a-f]{64}$"
 
 
@@ -50,7 +51,7 @@ class Solicitud(models.Model):
         "número de expediente",
         max_length=18,
         unique=True,
-        validators=[RegexValidator(r"\A[0-9]{4}-[0-9]{6}-[0-9]{6}\Z")],
+        validators=[RegexValidator(r"\A[0-9]{4}-[A-Z0-9_]{6}-[0-9]{6}\Z")],
     )
     anyo = models.GeneratedField(
         expression=Substr("numero", 1, 4),

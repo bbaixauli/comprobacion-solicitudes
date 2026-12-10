@@ -52,7 +52,7 @@ def inicio(request):
     if filtro.is_valid():
         datos = filtro.cleaned_data
         if datos["numero"]:
-            solicitudes = solicitudes.filter(numero__contains=datos["numero"])
+            solicitudes = solicitudes.filter(numero__icontains=datos["numero"])
         if datos["tipo"]:
             solicitudes = solicitudes.filter(tipo=datos["tipo"])
         if datos["estado"]:

@@ -48,7 +48,8 @@ class SubidaForm(ModoMixin):
         label="Ficheros ZIP",
         allow_empty_file=True,  # la ingesta da un mensaje por fichero
         widget=VariosFicheros(attrs={"accept": ".zip", "multiple": True}),
-        help_text="El nombre debe empezar por el número de expediente: AAAA-TTTTTT-NNNNNN.",
+        help_text="El nombre debe empezar por el número de expediente: AAAA-TTTTTT-NNNNNN, por "
+        "ejemplo 2026-URB_01-000001.",
     )
 
 

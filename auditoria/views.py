@@ -36,7 +36,7 @@ def auditoria(request):
     if filtro.is_valid():
         d = filtro.cleaned_data
         for campo, busqueda in (
-            ("usuario", "nombre__icontains"), ("expediente", "expediente__contains"),
+            ("usuario", "nombre__icontains"), ("expediente", "expediente__icontains"),
             ("accion", "accion__icontains"), ("desde", "fecha__date__gte"),
             ("hasta", "fecha__date__lte"),
         ):  # fmt: skip

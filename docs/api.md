@@ -16,7 +16,7 @@ Para renovarlo, crea otro, cámbialo en el proceso y revoca el anterior. **Estad
 
 | Campo | Valor |
 |---|---|
-| `fichero` | El ZIP. Su nombre empieza por el número de expediente: `2026-001234-000001.zip` |
+| `fichero` | El ZIP. Su nombre empieza por el número de expediente, `AAAA-TTTTTT-NNNNNN`, donde `TTTTTT` es el código del tipo (letras, cifras o `_`): `2026-001234-000001.zip`, `2026-URB_01-000001.zip` |
 | `modo` | `anadir` (por defecto) o `sustituir`, si el token lo permite |
 
 Con `curl`, leyendo el token de un fichero para que no se vea en la lista de procesos:
