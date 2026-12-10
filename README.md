@@ -30,7 +30,7 @@ Abre <http://localhost:8000> y entra con esa cuenta. Estos valores son **solo pa
 Para ver un expediente completo:
 
 1. **Documentos**: crea un tipo, por ejemplo «DNI», con sus campos.
-2. **Expedientes**: crea un tipo con un código de seis caracteres (letras, cifras o `_`, por ejemplo `URB_01`) y añade los documentos esperados.
+2. **Expedientes**: crea un tipo con un código de seis caracteres (letras sin acentos ni Ñ, cifras o `_`, por ejemplo `URB_01`; distingue mayúsculas y minúsculas) y añade los documentos esperados.
 3. **LLM**: configura la conexión con LiteLLM y pulsa «Probar conexión».
 4. **Solicitudes**: sube un ZIP como `2026-URB_01-000001.zip`, donde `URB_01` es el código del tipo.
 

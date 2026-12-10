@@ -44,6 +44,8 @@ _NUMERO = re.compile(_CIFRA)
 
 
 def _canonico(clase, literal):
+    if clase == "expediente":
+        return literal  # el código del tipo distingue mayúsculas: URB_01 y urb_01 son distintos
     try:
         if clase == "fecha":
             return fecha(literal)

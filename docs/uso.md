@@ -5,7 +5,7 @@ Los listados muestran 25 filas por página; debajo de la tabla se puede elegir 1
 ## Perfil de gestión
 
 ### Subir documentación
-En **Solicitudes → Subir ZIP**. El nombre debe empezar por el número de expediente, por ejemplo `2026-URB_01-000001.zip` o `2026-URB_01-000001_subsanacion.zip`. El código del tipo, en medio, admite letras sin acentos, cifras y `_`; da igual escribirlo en mayúsculas o minúsculas. Se pueden subir varios a la vez; cada uno muestra su resultado.
+En **Solicitudes → Subir ZIP**. El nombre debe empezar por el número de expediente, por ejemplo `2026-URB_01-000001.zip` o `2026-URB_01-000001_subsanacion.zip`. El código del tipo, en medio, admite letras sin acentos ni Ñ, cifras y `_`, y distingue mayúsculas y minúsculas: `URB_01` y `urb_01` son tipos distintos. Se pueden subir varios a la vez; cada uno muestra su resultado.
 
 Si el expediente ya existe, la documentación **se añade**. Elige «Sustituirla» para que lo anterior deje de contar (no se borra). Desde la propia solicitud, **Añadir documentación** admite también PDF e imágenes sueltas.
 
@@ -44,7 +44,7 @@ Catálogo común a todos los expedientes: cambiar los campos de «DNI» afecta a
 - **Extensiones sin analizar**: los ficheros con esa extensión se asignan a este tipo sin leer su contenido, por ejemplo `ite` en «Archivo .ite». Cuentan como documento aportado, aparecen como «Recibido sin analizar» y se revisan descargándolos. Cada extensión puede ser de un solo tipo y no se admiten las que la aplicación ya analiza (PDF, imágenes) ni `zip`. Un `.ite` debe ser realmente un ZIP; si no, queda como «No procesado».
 
 ### Tipos de expediente
-El código son los seis caracteres centrales del número (letras sin acentos, cifras o `_`, por ejemplo `URB_01`; las minúsculas se pasan a mayúsculas) y no se puede cambiar. Indica los documentos esperados y si son obligatorios. Clonar crea una copia inactiva.
+El código son los seis caracteres centrales del número (letras sin acentos ni Ñ, cifras o `_`, por ejemplo `URB_01`; distingue mayúsculas y minúsculas) y no se puede cambiar. Indica los documentos esperados y si son obligatorios. Clonar crea una copia inactiva.
 
 En ambos listados se pueden marcar varios tipos y borrarlos a la vez. Se borran los que no están en uso y se indica cuáles se han quedado: un tipo de expediente con solicitudes (puedes desactivarlo) o un tipo de documento que usa algún expediente o alguna corrección.
 

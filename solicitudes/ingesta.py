@@ -24,7 +24,7 @@ from .models import Documento, Envio, Fichero, Solicitud
 log = logging.getLogger(__name__)
 MB = 1024 * 1024
 BLOQUE = MB
-# El código del tipo admite minúsculas en el nombre del fichero; se guarda en mayúsculas.
+# El código del tipo distingue mayúsculas y minúsculas: URB_01 y urb_01 son tipos distintos.
 NUMERO = re.compile(r"[0-9]{4}-[A-Za-z0-9_]{6}-[0-9]{6}")
 IGNORADOS = {".ds_store", "thumbs.db", "desktop.ini"}
 
@@ -53,7 +53,7 @@ def numero_expediente(nombre):
             "El nombre del fichero debe empezar por el número de expediente y terminar en .zip, "
             "por ejemplo 2026-URB_01-000001.zip. Cámbiale el nombre y súbelo de nuevo.",
         )
-    return encontrado.group().upper()
+    return encontrado.group()
 
 
 def huella(archivo):

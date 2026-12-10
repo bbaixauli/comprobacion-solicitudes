@@ -22,12 +22,13 @@ class TipoExpediente(models.Model):
         unique=True,
         validators=[
             RegexValidator(
-                r"\A[A-Z0-9_]{6}\Z",
-                "Escribe seis caracteres: letras sin acentos, cifras o _, por ejemplo URB_01.",
+                r"\A[A-Za-z0-9_]{6}\Z",
+                "Escribe seis caracteres: letras sin acentos ni Ñ, cifras o _, por ejemplo URB_01.",
             )
         ],
-        help_text="Los seis caracteres TTTTTT del número de expediente: letras, cifras o _, por "
-        "ejemplo URB_01. Las minúsculas se pasan a mayúsculas. No se puede cambiar después.",
+        help_text="Los seis caracteres TTTTTT del número de expediente: letras sin acentos ni Ñ, "
+        "cifras o _, por ejemplo URB_01. Distingue mayúsculas y minúsculas: URB_01 y urb_01 son "
+        "tipos distintos. No se puede cambiar después.",
     )
     nombre = models.CharField(max_length=200)
     descripcion = models.TextField("descripción", blank=True)
@@ -58,7 +59,8 @@ class TipoExpediente(models.Model):
         ordering = ["codigo"]
         constraints = [
             models.CheckConstraint(
-                condition=Q(codigo__regex=r"^[A-Z0-9_]{6}$"), name="tipo_expediente_codigo_valido"
+                condition=Q(codigo__regex=r"^[A-Za-z0-9_]{6}$"),
+                name="tipo_expediente_codigo_valido",
             )
         ]
 

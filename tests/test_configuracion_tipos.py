@@ -120,7 +120,7 @@ def test_codigo_invalido_o_repetido(admin, tipo, codigo):
     assert TipoExpediente.objects.count() == 1
 
 
-@pytest.mark.parametrize("codigo", ["abc", "12345a", "123", "URB-01", "urb_01"])
+@pytest.mark.parametrize("codigo", ["abc", "123", "URB-01", "ÑAB_01", "urb 01", "ÁBC_01"])
 def test_codigo_invalido_en_base_de_datos(codigo):
     with pytest.raises(IntegrityError):
         TipoExpediente.objects.create(codigo=codigo, nombre="x")

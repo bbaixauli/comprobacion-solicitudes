@@ -20,11 +20,6 @@ from .models import (
 )
 
 
-def mayusculas(codigo):
-    """Código del tipo en mayúsculas: urb_01 y URB_01 son el mismo."""
-    return codigo.upper() if codigo.isascii() else codigo
-
-
 class TipoExpedienteForm(forms.ModelForm):
     confirmar = forms.BooleanField(
         label="Confirmo el borrado de las solicitudes ya vencidas", required=False
@@ -52,9 +47,6 @@ class TipoExpedienteForm(forms.ModelForm):
             f"Variables: {lista}. Si no usas ninguna de datos, se añade {{{{informacion}}}} al "
             "final. Vacío: se usa el texto de ejemplo."
         )
-
-    def clean_codigo(self):
-        return mayusculas(self.cleaned_data["codigo"])
 
     def clean(self):
         from operacion.conservacion import dias_de, vencidas_de
@@ -99,9 +91,6 @@ class ClonarForm(forms.ModelForm):
     class Meta:
         model = TipoExpediente
         fields = ["codigo", "nombre"]
-
-    def clean_codigo(self):
-        return mayusculas(self.cleaned_data["codigo"])
 
 
 class TipoDocumentoForm(forms.ModelForm):

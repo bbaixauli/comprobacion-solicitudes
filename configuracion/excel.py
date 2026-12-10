@@ -123,8 +123,8 @@ TEXTO_INSTRUCCIONES = [
     "• Si hay algún error no se guarda nada, y se muestran todos los errores encontrados.",
     "",
     "Valores:",
-    "• Código y Expediente: los seis caracteres del tipo de expediente (letras sin acentos,",
-    "  cifras o _), por ejemplo URB_01. Las minúsculas se pasan a mayúsculas.",
+    "• Código y Expediente: los seis caracteres del tipo de expediente (letras sin acentos ni Ñ,",
+    "  cifras o _), por ejemplo URB_01. Distingue mayúsculas y minúsculas.",
     "• Sí/No: escribe Sí o No.",
     "• Tipo de campo: " + ", ".join(e for _, e in CampoDocumento.Tipo.choices) + ".",
     "• Conservación: " + ", ".join(e for _, e in TipoExpediente.Conservacion.choices) + ".",
@@ -369,9 +369,7 @@ def _leer_valor(columna, valor):
         if isinstance(valor, (int, float)) and not isinstance(valor, bool):
             if float(valor).is_integer() and 0 <= valor < 1_000_000:
                 return f"{int(valor):06d}"
-        texto = _texto(valor)
-        # urb_01 y URB_01 son el mismo tipo, como en la aplicación y en los nombres de los ZIP.
-        return texto.upper() if texto.isascii() else texto
+        return _texto(valor)
     if columna.clase == "booleano":
         if isinstance(valor, bool):
             return valor
