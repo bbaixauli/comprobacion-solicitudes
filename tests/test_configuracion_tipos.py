@@ -111,14 +111,16 @@ def test_el_codigo_no_cambia_al_editar(admin, tipo):
 # --- Valores no válidos
 
 
-@pytest.mark.parametrize("codigo", ["", "123", "1234567", "12345a", "٠٠٠٠٠١", "00 001", "001234"])
+@pytest.mark.parametrize(
+    "codigo", ["", "123", "1234567", "URB-01", "ÑAB_01", "٠٠٠٠٠١", "00 001", "001234", "urb 01"]
+)
 def test_codigo_invalido_o_repetido(admin, tipo, codigo):
     r = admin.post("/admin/expedientes/nuevo/", datos_expediente(codigo=codigo) | filas())
     assert r.status_code == 200 and "errorlist" in r.content.decode()
     assert TipoExpediente.objects.count() == 1
 
 
-@pytest.mark.parametrize("codigo", ["abc", "12345a", "123"])
+@pytest.mark.parametrize("codigo", ["abc", "123", "URB-01", "ÑAB_01", "urb 01", "ÁBC_01"])
 def test_codigo_invalido_en_base_de_datos(codigo):
     with pytest.raises(IntegrityError):
         TipoExpediente.objects.create(codigo=codigo, nombre="x")

@@ -10,7 +10,7 @@ _MESES = "|".join(sorted(MESES, key=len, reverse=True))
 _CIFRA = r"(?<![0-9])[0-9](?:[0-9.,]{0,18}[0-9])?"
 # En orden: lo reconocido por uno no lo mira el siguiente.
 PATRONES = [
-    ("expediente", re.compile(r"(?<![\w-])[0-9]{4}-[0-9]{6}-[0-9]{6}(?![\w-])")),
+    ("expediente", re.compile(r"(?<![\w-])[0-9]{4}-[A-Za-z0-9_]{6}-[0-9]{6}(?![\w-])")),
     ("IBAN", re.compile(r"\b[A-Z]{2}[0-9]{2}(?:[ -]?[0-9]{4}){3,7}(?:[ -]?[0-9]{1,3})?\b")),
     (
         "NIF",
@@ -44,6 +44,8 @@ _NUMERO = re.compile(_CIFRA)
 
 
 def _canonico(clase, literal):
+    if clase == "expediente":
+        return literal  # el código del tipo distingue mayúsculas: URB_01 y urb_01 son distintos
     try:
         if clase == "fecha":
             return fecha(literal)
