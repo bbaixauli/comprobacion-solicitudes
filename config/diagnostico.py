@@ -319,8 +319,11 @@ def _interceptado(informe, directo, servidor):
         )
 
 
-def diagnosticar_ldap(servidor, puerto, starttls, crear_contexto):
-    crear_contexto(False)
+def diagnosticar_ldap(servidor, puerto, cifrado, crear_contexto):
+    """`cifrado`: "ldaps", "starttls" o "ninguno"."""
+    starttls, tls = cifrado == "starttls", cifrado != "ninguno"
+    if tls:
+        crear_contexto(False)
     informe = Informe()
     if not _resolver(informe, servidor, puerto):
         return informe
@@ -337,7 +340,14 @@ def diagnosticar_ldap(servidor, puerto, starttls, crear_contexto):
 
     if not _conectar(informe, abrir, "Conexión con StartTLS" if starttls else "Conexión"):
         informe.consejos.append(
-            "Comprueba el puerto (389 para StartTLS, 636 para LDAPS) y el cortafuegos."
+            "Comprueba el puerto (636 para LDAPS, 389 para StartTLS o sin cifrar) y el cortafuegos."
+        )
+        return informe
+    if not tls:
+        informe.anotar("Cifrado", True, "sin cifrar: las contraseñas viajan en claro")
+        informe.consejos.append(
+            "La conexión no va cifrada. Si el servidor exige cifrado o firma, al entrar dará "
+            "error: entonces hay que usar LDAPS o StartTLS."
         )
         return informe
     try:

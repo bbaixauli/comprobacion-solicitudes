@@ -53,6 +53,10 @@ def _errores():
         info = e.args[0].get("info", "") if e.args and isinstance(e.args[0], dict) else ""
         texto = "No se puede conectar con el servidor o su certificado no es válido"
         raise DirectorioNoDisponible(f"{texto}. {info}".strip()) from e
+    except (ldap.STRONG_AUTH_REQUIRED, ldap.CONFIDENTIALITY_REQUIRED) as e:
+        raise DirectorioNoDisponible(
+            "El servidor exige una conexión cifrada o firmada. Usa LDAPS o StartTLS."
+        ) from e
     except (ldap.TIMEOUT, ldap.TIMELIMIT_EXCEEDED) as e:
         raise DirectorioNoDisponible("El servidor no ha respondido a tiempo") from e
     except (ldap.LDAPError, ValueError) as e:
@@ -77,11 +81,12 @@ class Directorio:
             con.set_option(ldap.OPT_REFERRALS, 0)
             con.set_option(ldap.OPT_NETWORK_TIMEOUT, float(c.tiempo_maximo))
             con.set_option(ldap.OPT_TIMEOUT, float(c.tiempo_maximo))
-            con.set_option(ldap.OPT_X_TLS_REQUIRE_CERT, ldap.OPT_X_TLS_DEMAND)
-            if c.ca_pem.strip():
-                self._ca_propia(con, pem_completo(c.ca_pem, c.ca_sistema))
-            else:
-                con.set_option(ldap.OPT_X_TLS_NEWCTX, 0)
+            if c.cifrado != c.Cifrado.NINGUNO:
+                con.set_option(ldap.OPT_X_TLS_REQUIRE_CERT, ldap.OPT_X_TLS_DEMAND)
+                if c.ca_pem.strip():
+                    self._ca_propia(con, pem_completo(c.ca_pem, c.ca_sistema))
+                else:
+                    con.set_option(ldap.OPT_X_TLS_NEWCTX, 0)
             if c.cifrado == c.Cifrado.STARTTLS:
                 con.start_tls_s()
             con.simple_bind_s(usuario, clave)
@@ -189,6 +194,6 @@ class Directorio:
         return diagnosticar_ldap(
             c.servidor,
             c.puerto,
-            c.cifrado == c.Cifrado.STARTTLS,
+            c.cifrado,
             lambda estricto: contexto(c.ca_pem, c.ca_sistema, estricto),
         )

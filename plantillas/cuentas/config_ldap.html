@@ -2,6 +2,7 @@
 {% block titulo %}Active Directory{% endblock %}
 {% block contenido %}
 <h1>Active Directory</h1>
+{% if form.instance.cifrado == "ninguno" %}<p class="aviso warning" role="status"><strong>Atención:</strong> la conexión con Active Directory no va cifrada. La contraseña de enlace y las de quienes entran viajan en claro por la red. Vuelve a LDAPS o StartTLS en cuanto funcione el certificado.</p>{% endif %}
 <form method="post" class="ficha" autocomplete="off">{% csrf_token %}
   {{ form.as_p }}
   <button class="boton" name="guardar">Guardar conexión</button>
