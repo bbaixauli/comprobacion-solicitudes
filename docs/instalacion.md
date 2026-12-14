@@ -4,7 +4,7 @@
 - Docker o Podman con Docker Compose 2.24 o posterior.
 - Memoria: 2 GB de base y hasta 3 GB por documento en proceso, en el peor caso.
 - Un proxy que ponga el HTTPS.
-- Acceso desde los contenedores a Active Directory (LDAPS o StartTLS) y a LiteLLM.
+- Acceso desde los contenedores a Active Directory (LDAPS o StartTLS; sin cifrar solo como último recurso) y a LiteLLM.
 
 ## Configuración
 ```sh
@@ -74,6 +74,8 @@ Hacen falta el servidor, una cuenta de solo lectura, el DN base y los DN de los 
 - Se admiten grupos anidados. El grupo principal de una cuenta no cuenta.
 - El rol se lee al entrar: un cambio de grupo tarda como máximo 8 horas.
 - Un dominio y un servidor.
+- **Sin cifrar (no recomendado)**, normalmente en el puerto 389: solo mientras no funcione el certificado y en una red de confianza. La contraseña de enlace y las de quienes entran viajan en claro, y la pantalla lo avisa mientras esté elegido. Si el controlador de dominio exige cifrado o firma, la conexión se rechaza: entonces hay que usar LDAPS o StartTLS.
+- Si **Diagnosticar** da bien el certificado pero la conexión falla con «unable to get issuer certificate», falta la CA **raíz**: pega toda la cadena, intermedias y raíz, una detrás de otra.
 
 ## Validación de firmas con @firma (opcional)
 Sin configurar, la aplicación comprueba en local que cada firma de los PDF está íntegra y quién la hizo, pero no si el prestador es de confianza ni si el certificado estaba revocado. Para eso, en **Administración → Validación de firmas (@firma)**:

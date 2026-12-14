@@ -16,6 +16,8 @@ openssl x509 -req -in c.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 -e
   -out cert.pem 2>/dev/null
 chmod 600 key.pem
 sed -i '/\[global\]/a tls keyfile = tls/key.pem\ntls certfile = tls/cert.pem\ntls cafile = tls/ca.pem\nserver services = ldap, cldap, kdc, winbindd, drepl, ntp_signd, kcc' /etc/samba/smb.conf
+# Admite enlaces sin cifrar por el 389, para probar esa opción (#59).
+sed -i '/\[global\]/a ldap server require strong auth = no' /etc/samba/smb.conf
 
 u() { samba-tool user create "$1" "${2:-$CLAVE}" >/dev/null; }
 samba-tool domain passwordsettings set --complexity=off --min-pwd-length=1 --account-lockout-threshold=0 >/dev/null

@@ -48,6 +48,7 @@ class ConfigLDAP(ModeloConSecreto):
     class Cifrado(models.TextChoices):
         LDAPS = "ldaps", "LDAP cifrado (LDAPS)"
         STARTTLS = "starttls", "StartTLS"
+        NINGUNO = "ninguno", "Sin cifrar (no recomendado)"
 
     activo = models.BooleanField("acceso por Active Directory activo", default=False)
     servidor = models.CharField(
@@ -61,7 +62,13 @@ class ConfigLDAP(ModeloConSecreto):
     puerto = models.PositiveIntegerField(
         default=636, validators=[MinValueValidator(1), MaxValueValidator(65535)]
     )
-    cifrado = models.CharField(max_length=10, choices=Cifrado, default=Cifrado.LDAPS)
+    cifrado = models.CharField(
+        max_length=10,
+        choices=Cifrado,
+        default=Cifrado.LDAPS,
+        help_text="Sin cifrar, las contraseñas viajan en claro por la red: úsalo solo en una red "
+        "de confianza y mientras no funcione el certificado. Suele ser el puerto 389.",
+    )
     ca_pem = models.TextField(
         "certificado de la autoridad de certificación (CA), en formato PEM",
         blank=True,
